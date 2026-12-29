@@ -12,7 +12,7 @@ const escribir = async (ruta, texto) => { await mkdir(dirname(join(P, ruta)), { 
 await rm(P, { recursive: true, force: true });
 await cp(join(F, 'estatico'), P, { recursive: true });
 await writeFile(join(F, 'respuestas.gen.js'), `// Lo escribe herramientas/construir.mjs a partir de preguntas.mjs y planes.mjs.\nexport const respuestas = ${JSON.stringify(respuestas)};\n`);
-const js = { bundle: true, minify: true, format: 'esm', target: ['es2022', 'safari16.4'], legalComments: 'none', outdir: P, logLevel: 'warning' };
+const js = { bundle: true, minify: true, format: 'esm', target: ['es2022', 'safari16.4'], charset: 'utf8', legalComments: 'none', outdir: P, logLevel: 'warning' };
 await build({ ...js, entryPoints: [join(F, 'js/sitio.js')], external: ['/trazo.js'] });
 await build({ ...js, entryPoints: [join(F, 'js/trazo.js')], legalComments: 'eof' });
 await escribir('sitio.css', (await transform(await readFile(join(F, 'css/sitio.css'), 'utf8'), { loader: 'css', minify: true, target: ['safari16.4', 'chrome111', 'firefox113'] })).code);

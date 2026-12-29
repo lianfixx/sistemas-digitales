@@ -19,3 +19,4 @@ publico/
 .wrangler/
 .dev.vars*
 fuente/respuestas.gen.js
+vista-previa/
