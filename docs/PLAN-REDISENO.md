@@ -1,6 +1,8 @@
 # Plan del rediseño · Sistemas Digitales
 
-29 de diciembre de 2026. Pedido por Emi. El diseño está en [`DESIGN.md`](../DESIGN.md) y la muestra funcional en [`estudio/`](../estudio/).
+29 de diciembre de 2026. Pedido por Emi. El diseño está en [`DESIGN.md`](../DESIGN.md).
+
+**Al 29/12/2026, segunda vuelta.** Emi aprobó la dirección. Las fases 0, 2 y 3 están hechas y la 4 avanzada en Chromium. Faltan teléfonos reales, Safari, Firefox y los datos que pone Emi. Lo que sigue está en [`LANZAMIENTO.md`](LANZAMIENTO.md). El estudio se retiró porque la página completa lo sustituye, su última versión está en el commit f808965.
 
 **Meta:** que el dueño de un negocio entienda en cinco segundos qué se vende y cuánto cuesta, elija un plan y deje sus datos, desde el teléfono y sin preguntarle nada a nadie.
 
@@ -120,15 +122,16 @@ Se mide cuántas personas llegan a los planes, cuál abren y cuántas envían so
 
 ## 7. Decisiones de Emi
 
-Con recomendación, para contestar de una vez.
+Contestadas el 29/12/2026.
 
-1. **Dirección y color.** ¿Va «Dos trazos» en verde? Recomendado: sí.
-2. **Dirección web.** Subdominio de `emilianomilla.site`, dominio propio o quedarse en ChatGPT. Recomendado: subdominio ahora; dominio propio cuando la marca crezca.
-3. **Precios y alcances.** ¿Siguen vigentes $7,900, $14,900 y $28,900, con sus mantenimientos de $790, $1,690 y $3,990?
-4. **Trabajos que se pueden enseñar.** ¿Vicente Diablo, MILLA ABOGADOS, Acción Tlalnepantla u otros? Los de terceros, con su permiso.
-5. **Contacto.** WhatsApp, correo o ambos, y con qué nombre, domicilio y teléfono aparece quien vende.
-6. **Pago.** ¿Solicitud y pago por transferencia, o cobro en línea desde el inicio? Recomendado: empezar con solicitud.
-7. **Asistente.** ¿Qué capacidades funcionan hoy con un cliente real? Solo esas se publican.
-8. **Figma.** ¿Conectarlo a Claude para la fase 2? Recomendado solo si Emi quiere mover cosas con sus manos.
-
-Con la 1 se puede empezar la fase 2. De la 3 a la 7 hacen falta para cerrar la fase 1, y la 2, para publicar.
+| Tema | Qué dijo | Cómo quedó |
+|---|---|---|
+| Dirección y color | Va, en negro, «el logo es literal ese» | Página en blanco y negro, sin acento |
+| Dirección web | Apenas comprará el dominio | Pendiente. La página no se indexa hasta tenerlo |
+| Precios | Pidió investigarlos | Se dejaron los publicados. La recomendación se le entregó aparte |
+| Trabajos | Pidió recomendación | Vicente Diablo, con su permiso, y MILLA ABOGADOS dicho como proyecto propio |
+| Asistente | Solo lo que ya opera | Ninguna de las doce capacidades tiene uso real comprobado, así que no se enlistan. Se vende como parte del plan Sistema, con piloto de 21 días |
+| Contacto | WhatsApp y correo. Domicilio genérico y teléfono después | «Ciudad de México» por ahora. Para cobrar en línea hace falta uno completo |
+| Pago | Los dos caminos | «Contratar» y «Tengo dudas» en cada plan |
+| Títulos y textos | Se veían de plantilla | Una palabra por sección, primera persona, sin dos puntos |
+| Alineación | Simétrica y regular | Dos mitades iguales en toda la página |

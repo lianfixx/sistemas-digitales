@@ -6,13 +6,23 @@ Sitio público: https://emiliano-milla.emilianomilla.chatgpt.site
 
 Sitio/experiencia de Sistemas Digitales. El repositorio fue creado vacío; la fuente editable de la plataforma de origen no está disponible en este repositorio y debe localizarse o reconstruirse con evidencia.
 
-**Actualización del 29/12/2026.** Hay una propuesta de rediseño pedida por Emi, aún sin aprobar ni publicar: [`DESIGN.md`](DESIGN.md) (sistema de diseño), [`docs/PLAN-REDISENO.md`](docs/PLAN-REDISENO.md) (plan) y [`estudio/`](estudio/) (muestra funcional). Las páginas de la raíz son la reconstrucción del 12/11/2026 y no se parecen al sitio publicado; no sirven como referencia de diseño.
+**Actualización del 29/12/2026.** La página nueva está en `fuente/` y `servidor/`, construida y probada en local, **sin publicar**. Emi aprobó la dirección «Dos trazos» ese día. Las páginas de la raíz (`index.html`, `asistente.html`, `contratar.html`, `terminos.html`, `privacidad.html`) son la reconstrucción del 12/11/2026, no se parecen al sitio publicado y no se usan.
 
-Para ver el estudio en una computadora:
+| Qué | Dónde |
+|---|---|
+| Diseño y cómo se llegó a la idea | [`DESIGN.md`](DESIGN.md) |
+| Precios, alcances y anticipo | [`fuente/planes.mjs`](fuente/planes.mjs) |
+| Dominio, WhatsApp, correo y domicilio | [`fuente/config.mjs`](fuente/config.mjs) |
+| Textos | `fuente/paginas.mjs`, `fuente/preguntas.mjs`, `fuente/legales.mjs` |
+| Servidor y base de datos | `servidor/`, `datos/` |
+| Qué falta para publicar y cómo se hace | [`docs/LANZAMIENTO.md`](docs/LANZAMIENTO.md) |
+| Revisor para cualquier página | [`herramientas/revisar-pagina.mjs`](herramientas/revisar-pagina.mjs) |
 
 ```bash
-python3 -m http.server 8000 --directory estudio
+npm install && npm run ver
 ```
+
+`npm run probar` corre las pruebas, `node pruebas/recorrido.mjs` recorre la página como cliente con un Stripe simulado y `npm run revisar -- URL` revisa una página completa.
 
 ## Regla de diseño
 

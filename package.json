@@ -1,0 +1,18 @@
+{
+  "name": "sistemas-digitales",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "armar": "node herramientas/construir.mjs",
+    "ver": "npm run armar && wrangler d1 migrations apply DB --local && wrangler dev --port 8787",
+    "probar": "npm run armar && node --test pruebas/*.test.mjs",
+    "revisar": "node herramientas/revisar-pagina.mjs",
+    "listo": "npm run armar && node herramientas/listo.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.186.1",
+    "wrangler": "^4.177.0"
+  }
+}

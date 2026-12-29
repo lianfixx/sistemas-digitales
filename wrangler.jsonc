@@ -1,0 +1,16 @@
+{
+  // Aquí no va ninguna llave. Las llaves se guardan con `npx wrangler secret put NOMBRE`.
+  "name": "sistemas-digitales",
+  "main": "servidor/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./publico", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "sistemas-digitales", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "datos" }],
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "7101", "simple": { "limit": 5, "period": 60 } },
+    { "name": "CONSULTA", "namespace_id": "7102", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "triggers": { "crons": ["20 14 * * *"] },
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": false
+}

@@ -1,0 +1,20 @@
+name: Pruebas de la página
+
+# Arma la página y corre las pruebas del servidor y de los textos en cada push. No publica nada.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: node --version && npm ci --ignore-scripts && npm rebuild esbuild
+      - run: npm run probar

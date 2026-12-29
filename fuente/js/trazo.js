@@ -1,4 +1,4 @@
-// Dos trazos: el monograma SD en 3D, que se vuelve a dibujar como cada plan.
+// Dos trazos: el monograma SD en 3D, que se vuelve a dibujar en cada parte de la página.
 import * as THREE from 'three';
 import { FIGURAS } from './figuras.js';
 
@@ -144,7 +144,7 @@ function luzDeEstudio(renderer) {
   g.dispose(); return t;
 }
 
-export function iniciar({ lienzo, anclas, color, quieto }) {
+export function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -165,14 +165,14 @@ export function iniciar({ lienzo, anclas, color, quieto }) {
   sol.position.set(-90, 170, 230); sol.castShadow = true;
   sol.shadow.mapSize.set(1024, 1024); sol.shadow.radius = 14; sol.shadow.blurSamples = 20; sol.shadow.bias = -.0004;
   raiz.add(sol, sol.target);
-  const pared = new THREE.Mesh(new THREE.PlaneGeometry(900, 700), new THREE.ShadowMaterial({ opacity: .13 }));
+  const pared = new THREE.Mesh(new THREE.PlaneGeometry(330, 260), new THREE.ShadowMaterial({ opacity: .13 }));
   pared.position.z = -17; pared.receiveShadow = true; raiz.add(pared);
 
   const datos = {};
   for (const [k, f] of Object.entries(FIGURAS)) datos[k] = { a: muestrear(f.a), b: muestrear(f.b, f.zb || 0), grosor: f.grosor };
 
   let actual = 'sd', t0 = -1, dur = 1150, radio = FIGURAS.sd.grosor, r0 = radio, r1 = radio;
-  let nace = quieto ? 1 : 0, nacio = -1, ancho = 0, alto = 0, viaje = 0, ultimo = 0, pedido = 0;
+  let nace = quieto ? 1 : 0, nacio = -1, ancho = 0, alto = 0, lugar = -1, ultimo = 0, pedido = 0;
   const puntero = { x: 0, y: 0, dentro: false, gx: 0, gy: 0 };
   A.pos.set(datos.sd.a); B.pos.set(datos.sd.b); A.hasta.set(datos.sd.a); B.hasta.set(datos.sd.b);
 
@@ -183,11 +183,19 @@ export function iniciar({ lienzo, anclas, color, quieto }) {
     camara.far = camara.position.z + 3000; camara.updateProjectionMatrix(); pedir();
   }
 
-  // Cada ancla es un hueco real de la página; el objeto viaja entre ellas con el scroll.
+  // Cada ancla es un hueco real de la página. Entre dos huecos vecinos que se ven a la vez el objeto
+  // viaja con el scroll. Si el anterior ya salió de la pantalla, aparece directo en el siguiente.
   function colocar() {
-    const [h, p] = anclas.map(e => e.getBoundingClientRect());
-    const f = vaiven(limitar((alto * .86 - p.top) / (alto * .62), 0, 1)); viaje = f;
-    const caben = r => Math.min(r.width / 240, r.height / 160), mez = (a, b) => a + (b - a) * f;
+    const c = anclas.map(e => e.getBoundingClientRect());
+    let i = 0, f = 0;
+    for (let k = 1; k < c.length; k++) {
+      if (c[k].top >= alto * .98) break;
+      const antes = c[k - 1].bottom > 0 && c[k - 1].top < alto;
+      const g = antes && k === 1 ? vaiven(limitar((alto * .86 - c[k].top) / (alto * .62), 0, 1)) : 1;
+      i = g < 1 ? k - 1 : k; f = g < 1 ? g : 0;
+    }
+    const h = c[i], p = c[Math.min(i + 1, c.length - 1)];
+    const caben = r => Math.min(r.width / 240, r.height / 160), mez = (x, y) => x + (y - x) * f;
     const e = mez(caben(h), caben(p));
     if (Math.abs(e - raiz.scale.x) > 1e-4) {   // la cámara de sombra no hereda la escala
       raiz.scale.setScalar(e);
@@ -195,6 +203,8 @@ export function iniciar({ lienzo, anclas, color, quieto }) {
       sol.shadow.camera.updateProjectionMatrix();
     }
     raiz.position.set(mez(h.left + h.width / 2, p.left + p.width / 2) - ancho / 2, alto / 2 - mez(h.top + h.height / 2, p.top + p.height / 2), 0);
+    const sitio = f > .5 ? i + 1 : i;
+    if (sitio !== lugar) { const salto = lugar >= 0 && !(sitio < 2 && lugar < 2); lugar = sitio; alLlegar(sitio, salto); }
     return e;
   }
 
@@ -220,7 +230,7 @@ export function iniciar({ lienzo, anclas, color, quieto }) {
     const mx = quieto || !puntero.dentro ? 0 : limitar(px / 240, -1, 1), my = quieto || !puntero.dentro ? 0 : limitar(py / 240, -1, 1);
     puntero.gx += (mx - puntero.gx) * (1 - Math.exp(-dt * 5)); puntero.gy += (my - puntero.gy) * (1 - Math.exp(-dt * 5));
     if (Math.abs(mx - puntero.gx) + Math.abs(my - puntero.gy) > .002) vivo = true;
-    giro.rotation.set(-.1 - puntero.gy * .3, -.2 + puntero.gx * .46 + viaje * .1, 0);
+    giro.rotation.set(-.05 - puntero.gy * .3, puntero.gx * .46, 0);   // en reposo mira de frente, con sus líneas derechas
     if (!quieto) for (const T of [A, B]) {
       let energia = 0;
       for (let i = 0; i < N; i++) {
@@ -250,14 +260,20 @@ export function iniciar({ lienzo, anclas, color, quieto }) {
     addEventListener('pointermove', v => { puntero.x = v.clientX; puntero.y = v.clientY; puntero.dentro = true; pedir(); }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { puntero.dentro = false; pedir(); });
   }
+  // Si el teléfono le quita la tarjeta gráfica a la página, regresa el dibujo plano y no queda un cuadro negro.
+  lienzo.addEventListener('webglcontextlost', e => { e.preventDefault(); document.documentElement.classList.remove('con-3d'); });
+  lienzo.addEventListener('webglcontextrestored', () => { document.documentElement.classList.add('con-3d'); medir(); });
   medir();
 
   return {
-    figura(n) {
+    // `ya` cambia la figura sin transición, para cuando el objeto está fuera de la pantalla.
+    figura(n, ya = false) {
       if (n === actual) return;
       actual = n; const d = datos[n];
       A.desde.set(A.pos); B.desde.set(B.pos); A.hasta.set(d.a); B.hasta.set(d.b);
-      r0 = radio; r1 = d.grosor; t0 = -2; pedir();
+      r0 = radio; r1 = d.grosor; t0 = -2;
+      if (ya) { A.pos.set(d.a); B.pos.set(d.b); radio = d.grosor; t0 = -1; }
+      pedir();
     },
     color(c) { A.pintar(c); B.pintar(c); pedir(); },
     pedir,

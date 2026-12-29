@@ -14,3 +14,8 @@ build/
 *.dump
 *.sql.gz
 .DS_Store
+
+publico/
+.wrangler/
+.dev.vars*
+fuente/respuestas.gen.js
