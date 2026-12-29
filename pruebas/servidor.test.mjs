@@ -2,6 +2,7 @@ import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import servidor, { tareaDiaria } from '../servidor/index.mjs';
 import { PLANES, cobroInicial } from '../fuente/planes.mjs';
+import { esCorreo, red } from '../servidor/util.mjs';
 import { entorno, conStripe, espera, firmar, buenos, post, O } from './apoyo.mjs';
 
 const pedir = async (r, env) => { const c = espera(), x = await servidor.fetch(r, env, c); await c.fin(); return x; };
@@ -120,7 +121,7 @@ test('la página de gracias confirma con Stripe si el aviso tarda y no enseña d
 test('a los doce meses se borran los mensajes y se conservan los pagos', async () => {
   const { env } = await orden(); await pedir(post('/api/solicitud', { ...buenos, mensaje: 'viejo' }), env);
   env.DB.crudo.exec("UPDATE solicitudes SET creado='2020-01-01'; UPDATE ordenes SET creado='2020-01-01', estado='pagada'"); await tareaDiaria(env);
-  assert.equal(filas(env, 'solicitudes').length, 0); assert.equal(filas(env, 'ordenes').length, 1);
+  assert.equal(filas(env, 'solicitudes').length, 0); assert.equal(filas(env, 'ordenes').length, 1); assert.equal(filas(env, 'ordenes')[0].mensaje, '');
 });
 test('rutas y métodos que no existen', async () => {
   assert.equal((await pedir(new Request(`${O}/api/admin`), entorno())).status, 404);
@@ -129,4 +130,45 @@ test('rutas y métodos que no existen', async () => {
 test('un error inesperado no enseña nada por dentro', async () => {
   const r = await pedir(post('/api/solicitud', buenos), { ...entorno(), DB: { prepare() { throw new Error('contraseña interna'); } } });
   assert.equal(r.status, 500); assert.deepEqual(await r.json(), { error: 'servidor' });
+});
+test('un correo que no se puede responder no frena los demás avisos', async () => {
+  const env = entorno({ correoCaido: true }); for (const n of ['Ana', 'Beto', 'Caro']) await pedir(post('/api/solicitud', { ...buenos, nombre: n, contacto: `${n.toLowerCase()}@correo.mx` }), env);
+  env.CORREO = { async send(m) { if (m.replyTo === 'ana@correo.mx') throw new Error('x'); if (/Beto/.test(m.subject)) throw new Error('y'); env.correos.push(m); } }; await tareaDiaria(env);
+  assert.deepEqual(env.correos.map(m => m.subject), ['Mensaje de Ana', 'Mensaje de Caro']); assert.equal(env.correos[0].replyTo, undefined); assert.match(env.correos[0].text, /ana@correo\.mx/);
+});
+test('quien no terminó de pagar aparece una vez en el resumen', async () => {
+  const { env } = await orden(); await tareaDiaria(env); assert.equal(env.correos.length, 0);
+  env.DB.crudo.exec(`UPDATE ordenes SET creado = '${new Date(Date.now() - 2 * 864e5).toISOString()}'`);
+  await tareaDiaria(env); await tareaDiaria(env); assert.equal(env.correos.length, 1); assert.match(env.correos[0].subject, /1 sin terminar de pagar/); assert.match(env.correos[0].text, /Ana Pérez/);
+  const [o] = filas(env, 'ordenes'); await avisoStripe(env, evento('checkout.session.completed', sesion(o))); assert.match(env.correos[1].subject, /Pago de/);
+});
+test('la devolución se anota aunque llegue antes que el pago', async () => {
+  const { env, o } = await orden(), cargo = { payment_intent: 'pi_1', amount_refunded: o.centavos, refunded: true, metadata: { sitio: 'sistemas-digitales', folio: o.folio } };
+  await avisoStripe(env, evento('charge.refunded', { ...cargo, metadata: { sitio: 'vicente-diablo', folio: o.folio } })); assert.equal(filas(env, 'ordenes')[0].estado, 'abierta');
+  await avisoStripe(env, evento('charge.refunded', cargo)); await avisoStripe(env, evento('checkout.session.completed', sesion(o)));
+  assert.equal(filas(env, 'ordenes')[0].estado, 'devuelta'); assert.equal(env.correos.length, 0);
+});
+test('una devolución parcial guarda su importe y la orden sigue pagada', async () => {
+  const { env, o } = await orden(); await avisoStripe(env, evento('checkout.session.completed', sesion(o)));
+  for (const n of [500000, 200000]) await avisoStripe(env, evento('charge.refunded', { payment_intent: 'pi_1', amount_refunded: n, refunded: false }));
+  const [f] = filas(env, 'ordenes'); assert.equal(f.estado, 'pagada'); assert.equal(f.devuelto, 500000);
+});
+test('corregir un dato y volver a mandar no pierde la corrección', async () => {
+  const env = entorno(); await pedir(post('/api/solicitud', { ...buenos, negocio: '' }), env); await pedir(post('/api/solicitud', buenos), env);
+  assert.deepEqual(filas(env, 'solicitudes').map(f => f.negocio), ['', 'Panadería']);
+});
+test('una lluvia de mensajes desde muchas direcciones no llena el correo ni la base', async () => {
+  const env = entorno(); let r;
+  for (let i = 0; i < 302; i++) r = await pedir(post('/api/solicitud', { ...buenos, mensaje: String(i) }, { 'cf-connecting-ip': `10.0.${i >> 8}.${i & 255}` }), env);
+  assert.equal(r.status, 429); assert.equal(filas(env, 'solicitudes').length, 300); assert.equal(env.correos.length, 30);
+});
+test('en IPv6 cuenta la red completa y no cada dirección', async () => {
+  const env = entorno(); let r;
+  for (let i = 1; i < 7; i++) r = await pedir(post('/api/solicitud', { ...buenos, mensaje: String(i) }, { 'cf-connecting-ip': `2806:10a6:0:1::${i}` }), env);
+  assert.equal(r.status, 429);
+  assert.equal(red('2806:10a6::1'), '2806:10a6:0:0'); assert.equal(red('2806:010A:0:1:2:3:4:5'), '2806:10a:0:1'); assert.equal(red('::ffff:1.2.3.4'), '1.2.3.4'); assert.equal(red('1.2.3.4'), '1.2.3.4');
+});
+test('los correos raros se revisan antes de guardarlos', () => {
+  for (const c of ['ana@correo.mx', 'a.b+c@sub.correo.com.mx', 'josé@correo.mx']) assert.ok(esCorreo(c), c);
+  for (const c of ['ana@correo.com)', '(ana@correo.com', 'ana@correo..com', 'ana@-correo.com', 'ana@correo', 'ana:x@correo.com', '.ana@correo.com']) assert.ok(!esCorreo(c), c);
 });

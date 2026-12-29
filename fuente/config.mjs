@@ -7,6 +7,7 @@ export const CONFIG = {
   vendedor: 'Yohualli Emiliano García Milla',
   lugar: 'Ciudad de México',
   domicilio: '',            // calle, número, colonia, CP. Hace falta antes de cobrar en línea
+  aparte: '',               // cuánto cuesta lo que se paga aparte. Hace falta antes de cobrar en línea, hay un borrador en docs/LANZAMIENTO.md
   canal: 'https://www.youtube.com/@emiliano_milla',
   version: 'sd-2026-12-29',
 };

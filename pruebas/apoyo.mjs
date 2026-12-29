@@ -1,10 +1,10 @@
 // Entorno falso para probar el servidor sin internet: base SQLite en memoria con la forma de D1, correo y Stripe simulados.
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
 
 export function base() {
-  const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('../datos/0001_inicio.sql', import.meta.url), 'utf8'));
+  const db = new DatabaseSync(':memory:'); for (const f of readdirSync(new URL('../datos/', import.meta.url)).sort()) db.exec(readFileSync(new URL(`../datos/${f}`, import.meta.url), 'utf8'));
   const prepare = sql => { let v = []; const s = db.prepare(sql); const o = {
     bind(...x) { v = x; return o; }, async first() { return s.get(...v) ?? null; }, async all() { return { results: s.all(...v) }; },
     async run() { return { meta: { changes: Number(s.run(...v).changes) } }; } }; return o; };

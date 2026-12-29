@@ -7,6 +7,7 @@
     "ver": "npm run armar && wrangler d1 migrations apply DB --local && wrangler dev --port 8787",
     "probar": "npm run armar && node --test pruebas/*.test.mjs",
     "revisar": "node herramientas/revisar-pagina.mjs",
+    "prueba": "npm run armar && node herramientas/incrustar.mjs && wrangler deploy -c wrangler.prueba.jsonc",
     "listo": "npm run armar && node herramientas/listo.mjs"
   },
   "devDependencies": {

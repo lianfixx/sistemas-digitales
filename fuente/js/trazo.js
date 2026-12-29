@@ -172,12 +172,12 @@ export function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) 
   for (const [k, f] of Object.entries(FIGURAS)) datos[k] = { a: muestrear(f.a), b: muestrear(f.b, f.zb || 0), grosor: f.grosor };
 
   let actual = 'sd', t0 = -1, dur = 1150, radio = FIGURAS.sd.grosor, r0 = radio, r1 = radio;
-  let nace = quieto ? 1 : 0, nacio = -1, ancho = 0, alto = 0, lugar = -1, ultimo = 0, pedido = 0;
+  let nace = quieto ? 1 : 0, nacio = -1, ancho = 0, alto = 0, arriba = 0, lugar = -1, ultimo = 0, pedido = 0;
   const puntero = { x: 0, y: 0, dentro: false, gx: 0, gy: 0 };
   A.pos.set(datos.sd.a); B.pos.set(datos.sd.b); A.hasta.set(datos.sd.a); B.hasta.set(datos.sd.b);
 
   function medir() {
-    ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
+    ancho = lienzo.clientWidth; alto = lienzo.clientHeight; arriba = lienzo.getBoundingClientRect().top;   // el lienzo empieza bajo la barra
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(ancho, alto, false);
     camara.aspect = ancho / alto; camara.position.z = alto / 2 / Math.tan(camara.fov * Math.PI / 360);
     camara.far = camara.position.z + 3000; camara.updateProjectionMatrix(); pedir();
@@ -186,7 +186,7 @@ export function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) 
   // Cada ancla es un hueco real de la página. Entre dos huecos vecinos que se ven a la vez el objeto
   // viaja con el scroll. Si el anterior ya salió de la pantalla, aparece directo en el siguiente.
   function colocar() {
-    const c = anclas.map(e => e.getBoundingClientRect());
+    const c = anclas.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, width: r.width, height: r.height, top: r.top - arriba, bottom: r.bottom - arriba }; });
     let i = 0, f = 0;
     for (let k = 1; k < c.length; k++) {
       if (c[k].top >= alto * .98) break;
@@ -225,7 +225,7 @@ export function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) 
       if (t >= 1) t0 = -1;
     }
     const e = colocar();
-    const px = (puntero.x - ancho / 2 - raiz.position.x) / e, py = (alto / 2 - puntero.y - raiz.position.y) / e;
+    const px = (puntero.x - ancho / 2 - raiz.position.x) / e, py = (alto / 2 + arriba - puntero.y - raiz.position.y) / e;
     const cerca = puntero.dentro && Math.abs(px) < 170 && Math.abs(py) < 130;
     const mx = quieto || !puntero.dentro ? 0 : limitar(px / 240, -1, 1), my = quieto || !puntero.dentro ? 0 : limitar(py / 240, -1, 1);
     puntero.gx += (mx - puntero.gx) * (1 - Math.exp(-dt * 5)); puntero.gy += (my - puntero.gy) * (1 - Math.exp(-dt * 5));

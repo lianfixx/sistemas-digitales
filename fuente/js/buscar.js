@@ -7,11 +7,18 @@ const raiz = w => w.length < 5 ? w : w.replace(/(aciones|acion|amientos|amiento|
 export const palabras = t => llano(t).split(/\s+/).filter(w => w.length > 1 && !VACIAS.has(w)).map(raiz);
 
 const FRASES = [
+  // `null` es para lo que se parece a una respuesta escrita pero pregunta otra cosa.
+  [/(tiempo|cu[aá]ndo|tardas?|r[aá]pido|horario).{0,12}(contestas|respondes|atiendes)|trabajas (en|con|desde|para|los)\b/i, null],
+  [/mantenimiento/i, 'mantenimiento'],
+  [/cu[aá]nto.{0,24}(dominio|hosting|hospedaje|alojamiento|licencia|publicidad|comisi)/i, 'aparte'],
+  [/cu[aá]ntas (p[aá]ginas|secciones)|qu[eé] (incluye|trae|lleva) (el plan|cada|presencia|conversi|sistema)|diferencia entre/i, 'planes'],
   [/de qui[eé]n (es|son|ser[aá]|queda)|a (qu[eé]|nombre de) qui[eé]n/i, 'nombre'],
   [/\burge|para (ma[nñ]ana|la otra|esta semana|el lunes)|(entregas|entregan|entregar[ií]as)\b/i, 'plazo'],
   [/ya tengo (una )?(p[aá]gina|sitio)/i, 'medida'],
   [/cu[aá]nto (tiempo|tarda|te tardas|se tarda|demora)|para cu[aá]ndo|en cu[aá]nto (queda|est[aá])/i, 'plazo'],
-  [/cu[aá]nto (cuesta|vale|sale|cobras)|qu[eé] precio|precios?\b|costos?\b(?!.*(extra|apart|ocult))/i, 'precio'],
+  [/(me das|dame|p[aá]same|cu[aá]l es|tienes) (tu|un) (whats|n[uú]mero|tel[eé]fono|correo|mail|contacto)|c[oó]mo te (escribo|contacto|encuentro|llamo|marco)/i, 'contacto'],
+  [/vend(er|o|es) (?!m[aá]s\b|mejor\b|mucho\b).{0,24}(en|por) (l[ií]nea|internet)|tienda (en l[ií]nea|online|virtual)/i, 'tienda'],
+  [/cu[aá]nto (?:me |te |nos )?(cuesta|vale|sale|cobras|saldr[ií]a|costar[ií]a)|qu[eé] precio|precios?\b|costos?\b(?!.*(extra|apart|ocult))/i, 'precio'],
   [/primer lugar|garantiz/i, 'ventas'],
   [/al mes|mensual|cada mes/i, 'mantenimiento'],
 ];

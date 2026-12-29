@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## 2026-12-29 · Copia de prueba en línea, trabajos nuevos y dos auditorías
+
+- Agente: Claude Code (sesión en la nube con Emi)
+- Solicitud: Emi, 29/12/2026, en chat: auditar a fondo que se cumpla todo, decirle si sube los precios, poner Nepantla Joven y Vicente Diablo como páginas de demostración y «sí, sube la prueba».
+- Cambios: copia de prueba en Cloudflare con su propia base de datos, sin cobro y fuera de buscadores. Trabajos cambia a los dos que eligió Emi. Dos auditorías independientes, una de seguridad y otra de diseño y textos, y se corrigió lo comprobado. Servidor: la tecla Enter mandaba al pago oculto y no guardaba el mensaje; un aviso que fallaba frenaba a los demás; quien no terminaba de pagar no aparecía en ningún aviso; las devoluciones en desorden o parciales no quedaban anotadas; corregir un dato y reenviar perdía la corrección; el límite de envíos se evadía con IPv6 y ahora también cuenta la base; el registro de visitas guardaba la dirección de internet y se apagó; el pago exige tener publicado lo que se paga aparte. Diseño: el dibujo 3D salía cortado abajo por el alto de la barra; los planes cerrados dicen qué son y que abren; la portada ya no junta el precio de Presencia con funciones de otros planes; regresa lo que incluye cada mantenimiento, que está en el sitio vigente y faltaba aquí; menú completo desde 560 px; pie en una línea. Buscador: cinco respuestas nuevas con lo que ya dicen los planes y diecinueve preguntas más en la prueba. Los precios no se tocaron.
+- Archivos: `servidor/`, `datos/0002_devoluciones.sql`, `fuente/`, `herramientas/incrustar.mjs`, `herramientas/listo.mjs`, `herramientas/revisar-pagina.mjs`, `pruebas/`, `wrangler.jsonc`, `wrangler.prueba.jsonc`, `package.json`, `.gitignore`, `DESIGN.md`, `README.md`, `docs/LANZAMIENTO.md`, `docs/PLAN-REDISENO.md`.
+- Verificación: `npm run probar` → 33 de 33; `node pruebas/recorrido.mjs` con Stripe simulado → 14 de 14; `revisar-pagina.mjs` en la copia en línea, inicio, condiciones, privacidad y gracias → nada por arreglar, solo avisa que está fuera de buscadores a propósito; en línea también triple clic, tecla Enter, pérdida de conexión, zoom al 200 %, letra al doble e internet lento → aprobado. Se borraron de la base solo los mensajes de estas pruebas.
+- No ejecutado: teléfono real, Safari, Firefox, lector de pantalla, Stripe real y correo real.
+- Pendiente: decisión de Emi sobre precios, dominio, WhatsApp, correo, domicilio, costos de lo que se paga aparte, y visto bueno a condiciones y privacidad.
+
 ## 2026-12-29 · Página completa en negro, con servidor, cobro y revisor
 
 - Agente: Claude Code (sesión en la nube con Emi)

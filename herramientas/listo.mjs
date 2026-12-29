@@ -12,6 +12,7 @@ pide(!/00000000-0000/.test(w), 'IA', 'Crear la base de datos y poner su identifi
 pide(/"send_email"/.test(w), 'IA', 'Conectar el correo de avisos en wrangler.jsonc. Sin él, los mensajes se guardan pero nadie avisa');
 pide(PLANES.every(p => p.precio > 0 && p.mes > 0 && p.anticipo > 0 && p.anticipo <= 100), 'Emi', 'Precios completos en fuente/planes.mjs');
 if (cobro) pide(C.domicilio.length > 20, 'Emi', 'Domicilio completo para cobrar en línea, en fuente/config.mjs');
+if (cobro) pide(C.aparte.length > 40, 'Emi', 'Cuánto cuesta lo que se paga aparte, en fuente/config.mjs. Hay un borrador en docs/LANZAMIENTO.md');
 for (const a of ['index.html', '404.html', '_headers', 'img/compartir.jpg', 'condiciones/index.html', 'privacidad/index.html']) pide(existsSync(new URL(`../publico/${a}`, import.meta.url)), 'IA', `Falta publico/${a}`);
 if (!f.length) console.log('Configuración completa. Falta revisar la página publicada con npm run revisar -- https://…');
 else { console.log('Todavía no se puede publicar. Falta'); for (const [q, t] of f) console.log(`  ${q.padEnd(4)} ${t}`); process.exit(1); }

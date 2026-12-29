@@ -50,7 +50,13 @@ const cortar = (t, max) => [...t].slice(0, max).join('').trim();
 export const linea = (v, max) => typeof v === 'string' ? cortar(v.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/[\s\p{Cc}]+/gu, ' ').trim(), max) : '';
 export const parrafo = (v, max) => typeof v === 'string' ? cortar(v.replace(/[\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\n]+/gu, ' ').replace(/\n{3,}/g, '\n\n').trim(), max) : '';
 
-export const esCorreo = c => c.length <= 200 && /^(?!\.|.*(?:\.\.|\.@|@\.))[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]{2,}$/.test(c);
+export const esCorreo = c => c.length <= 200 && /^(?!\.|.*(?:\.\.|\.@))[^\s@<>()[\]\\,;:"]+@(?:[\p{L}\d](?:[\p{L}\d-]*[\p{L}\d])?\.)+[\p{L}\d-]{2,}$/u.test(c);
+/** Llave para limitar envíos. En IPv6 cada casa tiene una red /64 completa, así que cuenta la red y no la dirección. */
+export function red(ip) {
+  if (!ip.includes(':') || ip.includes('.')) return ip.split(':').pop();
+  const [a, b] = ip.toLowerCase().split('::'), x = a ? a.split(':') : [], y = b ? b.split(':') : [];
+  return [...x, ...Array(b === undefined ? 0 : Math.max(0, 8 - x.length - y.length)).fill('0'), ...y].slice(0, 4).map(g => g.replace(/^0+(?=.)/, '')).join(':');
+}
 /** Devuelve el teléfono en dígitos, con 52 si son diez. Vacío si no parece teléfono. */
 export function telefono(v) {
   if (!/^[+\d\s().-]+$/.test(v)) return '';

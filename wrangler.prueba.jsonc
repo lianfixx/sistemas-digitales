@@ -1,0 +1,17 @@
+{
+  // Copia de prueba, autorizada por Emi el 29/12/2026. Tiene su propia base, no cobra y no sale en buscadores.
+  // Lleva los archivos dentro del servidor porque desde la nube de Claude Code no se pueden subir aparte.
+  "name": "sistemas-digitales-prueba",
+  "main": "servidor/prueba.mjs",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "sistemas-digitales-prueba", "database_id": "4c4fa529-b951-4bba-97b8-7666f95e255b", "migrations_dir": "datos" }],
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "7201", "simple": { "limit": 5, "period": 60 } },
+    { "name": "CONSULTA", "namespace_id": "7202", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "triggers": { "crons": ["20 14 * * *"] },
+  // Solo se guardan los errores del servidor. El registro de cada visita va apagado porque incluye la dirección de internet.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "workers_dev": true,
+  "preview_urls": false
+}

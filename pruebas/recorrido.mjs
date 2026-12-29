@@ -22,7 +22,7 @@ try {
   assert.deepEqual(await (await fetch(`${base}/api/estado`)).json(), { pago: true });
   b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), p = await c.newPage(), quejas = [];
-  p.on('pageerror', e => quejas.push(e.message)); p.on('console', m => m.type() === 'error' && !/422/.test(m.text()) && quejas.push(m.text()));
+  p.on('pageerror', e => quejas.push(e.message)); p.on('console', m => m.type() === 'error' && !/422|502/.test(m.text()) && quejas.push(m.text()));
   await p.route('https://checkout.stripe.com/**', r => r.fulfill({ contentType: 'text/html', body: '<h1>Stripe</h1>' }));
   await p.goto(`${base}/?de=youtube`); await p.waitForSelector('.con-3d');
   for (const n of ['Conversión', 'Sistema', 'Presencia']) { await p.locator('.plan>summary', { hasText: n }).click(); assert.equal(await p.locator('.plan[open]').count(), 1); assert.ok(await p.locator('.plan[open] h3', { hasText: n }).isVisible()); }
@@ -34,12 +34,14 @@ try {
   await p.fill('#nombre', 'Ana Pérez'); await p.fill('#contacto-dato', '123'); await p.check('#acepto'); await p.click('#enviar'); await p.waitForSelector('#falla-contacto'); hecho('un teléfono mal escrito se explica en su campo');
   await p.fill('#contacto-dato', '55 1234 5678'); await p.click('#enviar'); await p.waitForSelector('#recibido:not([hidden])'); const f = await p.innerText('#folio'); assert.match(f, /^SD-/); hecho(`el mensaje se manda y da folio`);
   await p.click('#otra'); assert.ok(await p.isVisible('#nombre'));
+  assert.ok(await p.isHidden('#pagar')); await p.fill('#nombre', 'Con Enter'); await p.fill('#contacto-dato', '55 8765 4321'); await p.check('#acepto'); await p.press('#contacto-dato', 'Enter'); await p.waitForSelector('#recibido:not([hidden])'); hecho('la tecla Enter también manda el mensaje'); await p.click('#otra');
   await p.locator('.plan:not([open])>summary', { hasText: 'Sistema' }).click(); await p.locator('.plan[open] .boton', { hasText: 'Contratar' }).click(); assert.match(await p.innerText('#nota-pago'), /\$28,900/);
   await p.fill('#nombre', 'Ana Pérez'); await p.fill('#contacto-dato', 'ana@correo.mx'); await p.check('#acepto'); await p.waitForTimeout(1600); await p.click('#pagar'); await p.waitForURL(/checkout\.stripe\.com/); const [id, s] = Object.entries(sesiones)[0]; assert.equal(s.amount_total, 2890000); hecho('Contratar abre Stripe con $28,900');
   await p.goBack(); await p.waitForTimeout(300); assert.ok(await p.isEnabled('#pagar')); hecho('al regresar de Stripe los botones siguen vivos');
   await p.goto(`${base}/gracias/?pago=${id}`); await p.waitForSelector('text=todavía no aparece'); s.payment_status = 'paid';
   const ev = JSON.stringify({ type: 'checkout.session.completed', data: { object: s } });
   assert.equal((await fetch(`${base}/api/webhook`, { method: 'POST', body: ev, headers: { 'stripe-signature': 't=1,v1=00' } })).status, 400); assert.equal((await fetch(`${base}/api/webhook`, { method: 'POST', body: ev, headers: { 'stripe-signature': firmar(ev) } })).status, 200);
+  await p.route('**/api/pago?id=*', r => r.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"pago"}' })); await p.reload(); await p.waitForSelector('text=No pude confirmar tu pago'); await p.unroute('**/api/pago?id=*'); hecho('si Stripe no contesta no se dice que falta el pago');
   await p.reload(); await p.waitForSelector('text=Tu pago quedó hecho'); hecho('el pago firmado se confirma y uno falso se rechaza');
   const m = await (await b.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' })).newPage(); m.setDefaultTimeout(8000); await m.goto(base); await m.fill('#nombre', 'Luis'); await m.fill('#contacto-dato', 'luis@correo.mx'); await m.check('#acepto'); await m.click('#enviar'); assert.match(m.url(), /\/gracias\/\?folio=SD-/); hecho('sin JavaScript el formulario también llega');
   let ult; for (let i = 0; i < 7; i++) ult = await fetch(`${base}/api/solicitud`, { method: 'POST', headers: { origin: base, 'content-type': 'application/json' }, body: '{}' }); assert.equal(ult.status, 429); hecho('una ráfaga de envíos se frena');

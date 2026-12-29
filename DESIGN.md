@@ -279,9 +279,9 @@ La luz imita una foto de producto: cuarto blanco, un difusor grande arriba a la 
 Todos con estados normal, encima, foco, presionado, deshabilitado y, donde toque, cargando, error y listo.
 
 - **Botón principal.** Píldora de tinta, 52 px de alto. Cuando hay dos caminos van en par y del mismo tamaño, el decidido en negro y el que tiene dudas en blanco con contorno.
-- **Lista de planes.** Como el menú de un restaurante: nombre a la izquierda, precio a la derecha, línea debajo. Uno abierto a la vez, Presencia al entrar. Adentro van la promesa en una frase, lo que suma, entrega, mantenimiento, alcance completo y botón. Usa `<details name="plan">`, así que funciona con teclado y sin JavaScript.
+- **Lista de planes.** Como el menú de un restaurante: nombre a la izquierda, precio a la derecha, línea debajo. Uno abierto a la vez, Presencia al entrar. Cerrado también se lee su frase, y el mismo «+» de las preguntas dice que abre. Adentro van lo que suma, entrega, mantenimiento con lo que cubre, alcance completo y botón. Usa `<details name="plan">`, así que funciona con teclado y sin JavaScript.
 - **Marca de trazo.** Rayita de 14 × 4 px en el color del trazo, para lo que un plan agrega. Lo heredado va en gris.
-- **Trabajos.** Dos, en mitades iguales. Captura real, nombre y qué resuelve. Enlace al sitio. Solo con permiso, y si es un proyecto propio se dice.
+- **Trabajos.** Dos, en mitades iguales. Captura real, nombre y qué hace. Enlace al sitio. Los elige Emi, y hoy son Nepantla Joven y Vicente Diablo. Antes de escribir el texto se abre cada página y se comprueba qué hace ese día. Si es un proyecto propio se dice.
 - **Preguntas.** El mismo patrón de lista de los planes. Al lado, un buscador que contesta solo con respuestas ya escritas y corre en el navegador. Si no sabe, pasa la pregunta al mensaje.
 - **Formulario.** Etiqueta siempre visible arriba del campo, 52 px de alto, error debajo del campo, y lo escrito nunca se borra. Pide lo mínimo para contestar.
 - **Pie.** Quién vende, domicilio, teléfono, correo, privacidad y condiciones.

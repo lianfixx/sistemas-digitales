@@ -38,7 +38,7 @@ export const abrirPago = (env, origen, orden, plan) => stripe(env, 'POST', '/v1/
   client_reference_id: orden.folio,
   adaptive_pricing: { enabled: false },
   branding_settings: { display_name: 'Sistemas Digitales' },
-  payment_intent_data: { description: `Plan ${plan.nombre}, folio ${orden.folio}`, metadata: { sitio: SITIO, folio: orden.folio } },
+  payment_intent_data: { receipt_email: orden.correo || undefined, description: `Plan ${plan.nombre}, folio ${orden.folio}`, metadata: { sitio: SITIO, folio: orden.folio } },
   metadata: { sitio: SITIO, folio: orden.folio, plan: plan.id },
   success_url: `${origen}/gracias/?pago={CHECKOUT_SESSION_ID}`,
   cancel_url: `${origen}/#contacto`,

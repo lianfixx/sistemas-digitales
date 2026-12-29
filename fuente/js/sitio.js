@@ -86,6 +86,7 @@ function botones() {
   const p = PLANES.find(x => x.id === forma.elements.plan.value), pagar = $('pagar'), ver = Boolean(cobra && p);
   pagar.hidden = !ver; $('nota-pago').hidden = !ver;
   $('enviar').classList.toggle('claro', ver);
+  $('forma-intro').textContent = p ? `Elegiste ${p.nombre}, ${pesos(p.precio)} con IVA.${ver ? '' : ' Déjame tus datos y te escribo para empezar.'}` : 'Cuéntame de tu negocio.';
   if (ver) $('importe').textContent = p.anticipo < 100 ? `Hoy pagas ${pesos(cobroInicial(p))}, el ${p.anticipo} % de ${pesos(p.precio)} con IVA.` : `Pagas ${pesos(p.precio)} con IVA, una sola vez.`;
 }
 function falla(campo, texto) {
@@ -117,7 +118,7 @@ if (forma) {
     if (!d.contacto.trim()) malas.push(falla('contacto', 'Escribe tu WhatsApp o tu correo para poder contestarte.'));
     if (!d.acepto) malas.push(falla('acepto', 'Hace falta que marques esta casilla.'));
     if (malas.length) { malas[0].focus(); return; }
-    const pagando = e.submitter?.id === 'pagar', boton = pagando ? $('pagar') : $('enviar'), antes = boton.textContent;
+    const pagando = e.submitter?.id === 'pagar' && !$('pagar').hidden, boton = pagando ? $('pagar') : $('enviar'), antes = boton.textContent;
     const todos = [$('pagar'), $('enviar')]; todos.forEach(b => { b.disabled = true; }); boton.textContent = pagando ? 'Abriendo Stripe' : 'Enviando';
     let r, j = {};
     try {
@@ -145,7 +146,7 @@ if (resultado) {
   if (/^SD-[A-Z0-9]{8}$/.test(folio)) decir('Ya me llegó tu mensaje.', `Te contesto por el medio que me dejaste. Tu folio es ${folio}.`);
   if (/^cs_(test|live)_[A-Za-z0-9]{8,240}$/.test(pago)) {
     decir('Estoy confirmando tu pago.');
-    fetch(`/api/pago?id=${pago}`).then(r => r.json()).then(j => {
+    fetch(`/api/pago?id=${pago}`).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
       if (j.pagado) decir('Tu pago quedó hecho.', `Contrataste ${j.plan}. Te escribo para pedirte lo que necesito y empezar.`, `Tu folio es ${j.folio}. Stripe te manda el comprobante a tu correo.`);
       else decir('Tu pago todavía no aparece.', 'Algunos bancos tardan unos minutos. Si ya te llegó el comprobante de Stripe, quedó bien.');
     }).catch(() => decir('No pude confirmar tu pago desde aquí.', 'Si te llegó el comprobante de Stripe, quedó bien. Si no, mándame un mensaje y lo reviso.'));

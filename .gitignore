@@ -20,3 +20,4 @@ publico/
 .dev.vars*
 fuente/respuestas.gen.js
 vista-previa/
+servidor/archivos.gen.mjs

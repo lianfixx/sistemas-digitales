@@ -10,7 +10,8 @@
     { "name": "CONSULTA", "namespace_id": "7102", "simple": { "limit": 30, "period": 60 } }
   ],
   "triggers": { "crons": ["20 14 * * *"] },
-  "observability": { "enabled": true },
+  // Solo se guardan los errores del servidor. El registro de cada visita va apagado porque incluye la dirección de internet.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "workers_dev": true,
   "preview_urls": false
 }

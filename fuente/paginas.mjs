@@ -63,32 +63,31 @@ ${pie}
 
 const li = (t, c = '') => `<li${c && ` class="${c}"`}>${esc(t)}</li>`;
 const plan = (p, i) => `<details class="plan" name="plan" data-id="${p.id}"${i ? '' : ' open'}>
-  <summary><h3>${p.nombre}</h3><span>${pesos(p.precio)}</span></summary>
+  <summary><h3>${p.nombre}</h3><span class="precio">${pesos(p.precio)}</span><span class="promesa">${esc(p.texto)}</span></summary>
   <div class="cuerpo">
-    <p class="promesa">${esc(p.texto)}</p>
     <ul class="suma">${p.previo ? li(p.previo, 'previo') : ''}${p.suma.map(t => li(t)).join('')}</ul>
-    <dl><dt>Entrega</dt><dd>${p.plazo}</dd><dt>Mantenimiento opcional</dt><dd>${pesos(p.mes)} al mes</dd></dl>
+    <dl><dt>Entrega</dt><dd>${p.plazo}</dd><dt>Mantenimiento opcional</dt><dd>${pesos(p.mes)} al mes<small>${esc(p.cuida)}</small></dd></dl>
     <details class="alcance"><summary>Ver todo lo que incluye</summary><ul>${p.alcance.map(t => li(t)).join('')}</ul></details>
     <div class="par"><a class="boton" href="#contacto" data-plan="${p.id}" data-foco="nombre">Contratar</a><a class="boton claro" href="#contacto" data-plan="${p.id}" data-foco="mensaje">Tengo dudas</a></div>
   </div>
 </details>`;
 
-// Los dos trabajos se publican solo con permiso. `propio` avisa que es un proyecto de Emi.
+// Los eligió Emi el 29/12/2026. El texto dice solo lo que cada página hace hoy; si cambian, se corrige aquí.
 const TRABAJOS = [
-  { nombre: 'Vicente Diablo', img: 'vicente', url: 'https://vicente-diablo.pages.dev/es/', texto: 'Músico de Puerto Escondido. Recibe propinas, aparta fechas y cobra el anticipo desde su página, en cuatro idiomas.', alt: 'Página de Vicente Diablo con su foto tocando la guitarra y un botón para dejar propina' },
-  { nombre: 'MILLA ABOGADOS', img: 'milla', url: 'https://millabogados.milla-abogados.workers.dev/', texto: 'Despacho en Ciudad de México y Estado de México. Sus clientes agendan la consulta desde la página. Es un proyecto propio.', alt: 'Página de MILLA ABOGADOS con una escultura dorada en 3D y un botón para agendar consulta' },
+  { nombre: 'Nepantla Joven', img: 'nepantla', url: 'https://nepantla-joven.pages.dev/', texto: 'Formación cívica para jóvenes del Estado de México. Cada comisión explica qué hace y tiene su guía para descargar.', alt: 'Página de Nepantla Joven con su mascota blanca y verde y el texto Jóvenes en medio de lo que importa' },
+  { nombre: 'Vicente Diablo', img: 'vicente', url: 'https://vicente-diablo.pages.dev/es/', texto: 'Músico de Puerto Escondido. Se escucha su música, se ve cuándo toca y se le contrata por WhatsApp, en cuatro idiomas.', alt: 'Página de Vicente Diablo con su foto tocando la guitarra y botones para dejarle una propina' },
 ];
 
 export const inicio = () => marco({
   titulo: 'Sistemas Digitales, páginas web para negocios en México', ruta: '/', js: true, clase: 'inicio',
-  descripcion: `Páginas web para negocios en México, con agenda, cobro en línea y atención por WhatsApp. Tres planes con precio claro, desde ${pesos(PLANES[0].precio)} con IVA incluido.`,
+  descripcion: `Páginas web para negocios en México, desde ${pesos(PLANES[0].precio)} con IVA. Si lo necesitas, también con agenda, cobro en línea y un asistente que contesta por ti.`,
   cuerpo: `
 <section class="portada" id="inicio" aria-label="Inicio">
   ${ancla('sd')}
   <div class="mitades">
     <h1>La página de tu negocio, lista para recibir clientes.</h1>
     <div class="accion">
-      <p>Hago páginas con agenda, cobro en línea y atención por WhatsApp para negocios en México.</p>
+      <p>Hago páginas para negocios en México. Si lo necesitas, también llevan agenda, cobro en línea y un asistente que contesta por ti.</p>
       <a class="boton" href="#planes">Ver planes</a>
       <span>Desde ${pesos(PLANES[0].precio)} con IVA</span>
     </div>
@@ -99,7 +98,7 @@ export const inicio = () => marco({
   ${lado('planes', 'Planes', ancla('presencia'))}
   <div class="lectura">
     <div class="lista" id="lista">${PLANES.map(plan).join('')}</div>
-    <p class="nota">Precios en pesos con IVA incluido. Se paga una vez. El dominio, el alojamiento, las licencias, la publicidad, los mensajes de WhatsApp y las comisiones de cobro van aparte y te digo cuánto son antes de contratar. <a href="/condiciones/">Condiciones</a></p>
+    <p class="nota">Precios en pesos con IVA incluido. Se paga una vez. El dominio, el alojamiento, las licencias, la publicidad, los mensajes de WhatsApp y las comisiones de cobro van aparte y te digo cuánto cuestan antes de contratar. <a href="/condiciones/">Condiciones</a></p>
   </div>
 </section>
 
@@ -116,7 +115,7 @@ export const inicio = () => marco({
   <div class="lectura">
     <p class="grande">Soy Emiliano Milla. Tratas conmigo desde el primer mensaje hasta la entrega.</p>
     <p>Estudié Derecho, así que también cuido lo que casi siempre se deja al final, como el aviso de privacidad y las condiciones de venta.</p>
-    <p>En YouTube tengo un canal donde voy, lo intento y cuento cómo salió.</p>
+    <p>En mi canal de YouTube hago cosas que uno siempre deja para después y cuento cómo me fue.</p>
     <p><a class="boton claro" href="${C.canal}">Ver el canal</a></p>
   </div>
 </section>
@@ -147,7 +146,7 @@ export const inicio = () => marco({
       <div class="campo"><label class="acepto" for="acepto"><input id="acepto" name="acepto" type="checkbox" value="si" required><span>Leí el <a href="/privacidad/">aviso de privacidad</a> y las <a href="/condiciones/">condiciones</a>.</span></label></div>
       <p class="aviso" id="aviso" role="alert" hidden></p>
       <div class="par botones"><button class="boton" type="submit" name="accion" value="pagar" id="pagar" hidden>Contratar y pagar</button><button class="boton" type="submit" name="accion" value="mensaje" id="enviar">Mandar mensaje</button></div>
-      <p class="nota" id="nota-pago" hidden>El pago se hace en la página de Stripe. <span id="importe"></span></p>
+      <p class="nota" id="nota-pago" hidden>El pago se hace en la página de Stripe. <span id="importe"></span>${C.aparte ? ` ${C.aparte}` : ''}</p>
     </form>
     <div class="recibido" id="recibido" tabindex="-1" hidden><p class="grande">Listo, ya me llegó.</p><p>Te contesto por el medio que me dejaste. Tu folio es <b id="folio"></b>.</p><p><button class="boton claro" type="button" id="otra">Mandar otro mensaje</button></p></div>
     ${C.whatsapp || C.correo ? `<p class="directo">${[C.whatsapp && `<a href="${wa('Hola, vi tu página y quiero preguntarte algo.')}">Escríbeme por WhatsApp</a>`, C.correo && `<a href="mailto:${C.correo}">${C.correo}</a>`].filter(Boolean).join('')}</p>` : ''}
@@ -160,6 +159,6 @@ export const paginas = () => ({
   'index.html': inicio(),
   'condiciones/index.html': marco({ titulo: 'Condiciones del servicio, Sistemas Digitales', descripcion: 'Qué incluye cada plan, cómo se paga, cuándo se entrega y cómo se cancela.', ruta: '/condiciones/', cuerpo: simple('Condiciones', condiciones()) }),
   'privacidad/index.html': marco({ titulo: 'Aviso de privacidad, Sistemas Digitales', descripcion: 'Qué datos se piden, para qué se usan, cuánto tiempo se guardan y cómo pedir que se borren.', ruta: '/privacidad/', cuerpo: simple('Aviso de privacidad', privacidad()) }),
-  'gracias/index.html': marco({ titulo: 'Gracias, Sistemas Digitales', descripcion: 'Confirmación de tu mensaje o de tu pago.', ruta: '/gracias/', js: true, indexar: false, cuerpo: simple('Gracias', '<div id="resultado" role="status"><p class="grande">Gracias por escribirme.</p><p>Si acabas de mandar un mensaje, ya lo tengo y te contesto por el medio que me dejaste. Si pagaste, Stripe te manda el comprobante a tu correo.</p></div><p><a class="boton claro" href="/">Volver al inicio</a></p>') }),
+  'gracias/index.html': marco({ titulo: 'Gracias, Sistemas Digitales', descripcion: 'Confirmación de tu mensaje o de tu pago.', ruta: '/gracias/', js: true, indexar: false, cuerpo: simple('Gracias', '<div id="resultado" role="status"><p class="grande">Si acabas de mandar un mensaje, ya lo tengo y te contesto por el medio que me dejaste.</p><p>Si pagaste, Stripe te manda el comprobante a tu correo.</p></div><p><a class="boton claro" href="/">Volver al inicio</a></p>') }),
   '404.html': marco({ titulo: 'No encontré esa página, Sistemas Digitales', descripcion: 'La dirección no existe.', ruta: '/404', indexar: false, cuerpo: simple('No encontré esa página', '<p class="grande">Puede que la dirección esté incompleta o haya cambiado.</p><p><a class="boton" href="/">Ir al inicio</a></p>') }),
 });

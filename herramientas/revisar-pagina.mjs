@@ -101,7 +101,7 @@ for (const url of urls) {
       await e.evaluate(x => { document.activeElement?.blur(); x.scrollIntoView({ block: 'center', behavior: 'instant' }); }); await p.waitForTimeout(60);
       await e.evaluate(x => { window.__c = 0; window.__y = scrollY; window.__h = location.href; window.__v = x.checked; window.__o?.disconnect(); (window.__o = new MutationObserver(m => { window.__c += m.length; })).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); });
       const oculto = await e.evaluate(x => { const b = x.getBoundingClientRect(); return getComputedStyle(x).position === 'fixed' && (b.bottom < 0 || b.right < 0); });   // enlace de saltar, solo sale con teclado
-      try { if (oculto) { await e.focus(); await p.keyboard.press('Enter'); } else await e.click({ timeout: 2500, force: (await e.getAttribute('type')) === 'radio' }); } catch { muertos.push(`${nombre} no se deja apretar`); continue; }
+      try { if (oculto) { await e.focus(); await p.keyboard.press('Enter'); } else { const force = (await e.getAttribute('type')) === 'radio'; await e.click({ timeout: 2500, force }).catch(() => e.click({ timeout: 9000, force })); } } catch { muertos.push(`${nombre} no se deja apretar`); continue; }
       await p.waitForTimeout(120); n++;
       const vivo = await e.evaluate(x => window.__c > 0 || Math.abs(scrollY - window.__y) > 2 || location.href !== window.__h || x.checked !== window.__v || (x.checked && x.type === 'radio') || (document.activeElement !== document.body && document.activeElement !== x)).catch(() => true);
       if (!vivo) muertos.push(`${nombre} no hace nada`); if (new URL(p.url()).pathname !== new URL(url).pathname) { await p.goto(url); await p.waitForTimeout(600); }

@@ -7,17 +7,19 @@
 // La tarea diaria reintenta avisos y borra lo que ya cumplió su plazo.
 import { CONFIG } from '../fuente/config.mjs';
 import { planPorId, cobroInicial, pesos } from '../fuente/planes.mjs';
-import { json, Falla, mismoSitio, leerTexto, leerDatos, linea, parrafo, esCorreo, telefono, folio, huella, ahora, hace } from './util.mjs';
+import { json, Falla, mismoSitio, leerTexto, leerDatos, linea, parrafo, esCorreo, telefono, red, folio, huella, ahora, hace } from './util.mjs';
 import { stripe, esNuestro, ID_SESION, abrirPago, firmaValida } from './stripe.mjs';
 
 const DIA = 864e5;
-// Para cobrar hace falta domicilio publicado (LFPC, art. 76 BIS). En pruebas se suple con DOMICILIO_PRUEBA.
-export const cobra = env => Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && (CONFIG.domicilio || env.DOMICILIO_PRUEBA));
+// Para cobrar hace falta publicar el domicilio y los gastos que van aparte (LFPC, arts. 7 BIS y 76 BIS). En pruebas se suplen con DOMICILIO_PRUEBA.
+export const cobra = env => Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && ((CONFIG.domicilio && CONFIG.aparte) || env.DOMICILIO_PRUEBA));
 
 async function limitar(env, request, cual) {
-  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  const ip = red(request.headers.get('cf-connecting-ip') || 'local');
   if (!(await env[cual].limit({ key: `${cual}:${ip}` })).success) throw new Falla('muchas', 429);
 }
+/** El límite de Cloudflare es aproximado y por ciudad. Este cuenta en la base, para todos juntos y sin guardar la dirección de nadie. */
+const enUnaHora = async (env, tabla) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${TABLAS[tabla]} WHERE creado > ?`).bind(hace(36e5)).first()).n;
 
 /** Valida lo que mandó la persona. Las fallas regresan por campo, con un texto que se puede mostrar. */
 function revisar(d) {
@@ -41,10 +43,13 @@ async function solicitud(request, env, ctx) {
   const { datos, plano } = await leerDatos(request);
   let s;
   try { s = revisar(datos); } catch (e) { if (!plano || !e.campos) throw e; return pagina(Object.values(e.campos)); }
-  const marca = await huella([s.contacto, s.plan, s.mensaje].join('|'));
+  const marca = await huella([s.nombre, s.contacto, s.negocio, s.plan, s.mensaje].join('|'));
   const igual = await env.DB.prepare('SELECT folio FROM solicitudes WHERE huella = ? AND creado > ?').bind(marca, hace(6e5)).first();
   let f = igual?.folio;
   if (!f) {
+    const n = await enUnaHora(env, 'solicitudes');
+    if (n >= 300) throw new Falla('muchas', 429);
+    if (n >= 30) s.dudoso = 1;   // se guarda y va en el resumen, sin llenar el correo de Emi
     f = folio();
     await env.DB.prepare('INSERT INTO solicitudes (folio, creado, nombre, contacto, negocio, plan, mensaje, de, version, huella, dudoso) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
       .bind(f, ahora(), s.nombre, s.contacto, s.negocio, s.plan, s.mensaje, s.de, s.version, marca, s.dudoso).run();
@@ -60,6 +65,7 @@ async function pagar(request, env) {
   const { datos } = await leerDatos(request), s = revisar(datos), plan = planPorId(s.plan);
   if (!plan) throw new Falla('datos', 422, { plan: 'Elige un plan.' });
   if (s.dudoso) throw new Falla('solicitud');
+  if (await enUnaHora(env, 'ordenes') >= 60) throw new Falla('muchas', 429);
   const o = { ...s, folio: folio(), centavos: cobroInicial(plan) * 100 };
   await env.DB.prepare("INSERT INTO ordenes (folio, creado, estado, plan, centavos, precio, nombre, contacto, negocio, mensaje, de, version) VALUES (?,?,'abierta',?,?,?,?,?,?,?,?,?)")
     .bind(o.folio, ahora(), plan.id, o.centavos, plan.precio, o.nombre, o.contacto, o.negocio, o.mensaje, o.de, o.version).run();
@@ -75,7 +81,7 @@ async function confirmar(env, sesion) {
   if (!o || o.estado === 'devuelta') return o;
   if (sesion.amount_total !== o.centavos || sesion.currency !== 'mxn') { console.error('importe distinto', o.folio); return null; }
   const intento = typeof sesion.payment_intent === 'string' ? sesion.payment_intent : sesion.payment_intent?.id || null;
-  const r = await env.DB.prepare("UPDATE ordenes SET estado = 'pagada', pagado = ?, intento = ?, sesion = ? WHERE folio = ? AND estado IN ('abierta','vencida')").bind(ahora(), intento, sesion.id, o.folio).run();
+  const r = await env.DB.prepare("UPDATE ordenes SET estado = 'pagada', pagado = ?, intento = ?, sesion = ?, avisado = NULL WHERE folio = ? AND estado IN ('abierta','vencida')").bind(ahora(), intento, sesion.id, o.folio).run();
   return { ...o, estado: 'pagada', nueva: r.meta.changes === 1 };
 }
 
@@ -101,8 +107,10 @@ async function webhook(request, env, ctx) {
     const c = await confirmar(env, o); if (c?.nueva) ctx.waitUntil(avisarPago(env, c));
   } else if (type === 'checkout.session.expired' && esNuestro(o)) {
     await env.DB.prepare("UPDATE ordenes SET estado = 'vencida' WHERE folio = ? AND estado = 'abierta'").bind(String(o.metadata.folio)).run();
-  } else if (type === 'charge.refunded' && o?.refunded === true && typeof o.payment_intent === 'string') {
-    await env.DB.prepare("UPDATE ordenes SET estado = 'devuelta' WHERE intento = ?").bind(o.payment_intent).run();
+  } else if (type === 'charge.refunded' && typeof o?.payment_intent === 'string') {
+    // Stripe no garantiza el orden. Si la devolución llega antes que el pago, la orden se busca por su folio.
+    await env.DB.prepare("UPDATE ordenes SET devuelto = MAX(devuelto, ?), estado = CASE WHEN ? THEN 'devuelta' ELSE estado END WHERE intento = ? OR folio = ?")
+      .bind(Number(o.amount_refunded) || 0, o.refunded === true ? 1 : 0, o.payment_intent, esNuestro(o) ? String(o.metadata.folio) : '').run();
   }
   return json({ recibido: true });
 }
@@ -111,8 +119,10 @@ async function webhook(request, env, ctx) {
 const TABLAS = { solicitudes: 'solicitudes', ordenes: 'ordenes' };
 async function mandar(env, tabla, folios, subject, text, replyTo) {
   if (!env.CORREO || !env.AVISO_DE || !env.AVISO_A) return false;
+  const carta = { to: env.AVISO_A, from: { email: env.AVISO_DE, name: 'Sistemas Digitales' }, subject: linea(subject, 140), text };
   try {
-    await env.CORREO.send({ to: env.AVISO_A, from: { email: env.AVISO_DE, name: 'Sistemas Digitales' }, subject: linea(subject, 140), text, ...(replyTo && { replyTo }) });
+    // Si el correo de la persona no sirve para «responder a», el aviso sale sin él. El dato va en el texto.
+    if (replyTo) await env.CORREO.send({ ...carta, replyTo }).catch(() => env.CORREO.send(carta)); else await env.CORREO.send(carta);
     await env.DB.batch(folios.map(f => env.DB.prepare(`UPDATE ${TABLAS[tabla]} SET avisado = ? WHERE folio = ?`).bind(ahora(), f)));
     return true;
   } catch (e) { console.error('aviso', e?.code || 'sin código'); return false; }   // se queda pendiente y la tarea diaria lo reintenta
@@ -124,14 +134,18 @@ const avisarPago = (env, o) => mandar(env, 'ordenes', [o.folio], `Pago de ${peso
 
 export async function tareaDiaria(env) {
   const { results: s } = await env.DB.prepare('SELECT * FROM solicitudes WHERE avisado IS NULL AND dudoso = 0 ORDER BY creado LIMIT 50').all();
-  for (const x of s) if (!await avisarSolicitud(env, x)) break;
+  for (const x of s) await avisarSolicitud(env, x);
   const { results: o } = await env.DB.prepare("SELECT * FROM ordenes WHERE avisado IS NULL AND estado = 'pagada' ORDER BY creado LIMIT 50").all();
-  for (const x of o) if (!await avisarPago(env, x)) break;
-  const { results: d } = await env.DB.prepare('SELECT * FROM solicitudes WHERE avisado IS NULL AND dudoso = 1 ORDER BY creado LIMIT 30').all();
+  for (const x of o) await avisarPago(env, x);
+  // Quien llenó todo y no terminó de pagar también dejó su contacto. Stripe cierra la página de pago a las 24 horas.
+  const { results: q } = await env.DB.prepare("SELECT * FROM ordenes WHERE avisado IS NULL AND (estado = 'vencida' OR (estado = 'abierta' AND creado < ?)) ORDER BY creado LIMIT 50").bind(hace(DIA)).all();
+  if (q.length) await mandar(env, 'ordenes', q.map(x => x.folio), `${q.length} sin terminar de pagar`, q.map(ficha).join('\n\n----\n\n'));
+  const { results: d } = await env.DB.prepare('SELECT * FROM solicitudes WHERE avisado IS NULL AND dudoso = 1 ORDER BY creado LIMIT 100').all();
   if (d.length) await mandar(env, 'solicitudes', d.map(x => x.folio), `${d.length} por revisar, parecen automáticos`, d.map(ficha).join('\n\n----\n\n'));
   await env.DB.batch([
     env.DB.prepare('DELETE FROM solicitudes WHERE creado < ?').bind(hace(365 * DIA)),
     env.DB.prepare("DELETE FROM ordenes WHERE estado IN ('abierta','vencida') AND creado < ?").bind(hace(365 * DIA)),
+    env.DB.prepare("UPDATE ordenes SET mensaje = '' WHERE mensaje <> '' AND creado < ?").bind(hace(365 * DIA)),
   ]);
 }
 
