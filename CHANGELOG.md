@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 2026-12-29 · Sistema pasa a $34,900
+
+- Agente: Claude Code (sesión en la nube con Emi)
+- Solicitud: Emi, 29/12/2026, en chat: «si», a la pregunta «¿Subo el plan Sistema a $34,900?».
+- Cambios: precio de Sistema en `fuente/planes.mjs`, de $28,900 a $34,900 con IVA. De ahí lo toman la página, las condiciones, el buscador y el cobro. El recorrido de prueba lee el precio de ese mismo archivo. Los demás precios no cambian. El sitio de `emilianomilla.site/negocios` no se tocó y sigue con $28,900.
+- Archivos: `fuente/planes.mjs`, `pruebas/recorrido.mjs`, `docs/PLAN-REDISENO.md`.
+- Verificación: `npm run probar` → 33 de 33; `node pruebas/recorrido.mjs` → 14 de 14, con Stripe simulado en $34,900; la copia en línea muestra el precio nuevo y no queda el anterior.
+- Pendiente: el sitio vigente conserva el precio anterior hasta que se publique la página nueva.
+
 ## 2026-12-29 · Copia de prueba en línea, trabajos nuevos y dos auditorías
 
 - Agente: Claude Code (sesión en la nube con Emi)

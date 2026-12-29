@@ -128,7 +128,7 @@ Contestadas el 29/12/2026.
 |---|---|---|
 | Dirección y color | Va, en negro, «el logo es literal ese» | Página en blanco y negro, sin acento |
 | Dirección web | Apenas comprará el dominio. «Sí, sube la prueba» (29/12) | Copia de prueba en línea, sin cobro y fuera de buscadores |
-| Precios | Pidió investigarlos | Se dejaron los publicados. La recomendación se le entregó aparte |
+| Precios | Pidió investigarlos. El 29/12 aprobó subir Sistema | Sistema pasa a $34,900. Presencia, Conversión y los mantenimientos siguen iguales |
 | Trabajos | «Las páginas de demostración serían la de Nepantla Joven y Vicente Diablo» (29/12) | Las dos, con texto que dice solo lo que cada una hace hoy |
 | Asistente | Solo lo que ya opera | Ninguna de las doce capacidades tiene uso real comprobado, así que no se enlistan. Se vende como parte del plan Sistema, con piloto de 21 días |
 | Contacto | WhatsApp y correo. Domicilio genérico y teléfono después | «Ciudad de México» por ahora. Para cobrar en línea hace falta uno completo |

@@ -28,7 +28,7 @@ export const PLANES = [
     ],
   },
   {
-    id: 'sistema', nombre: 'Sistema', precio: 28900, mes: 3990, anticipo: 100, plazo: '20 a 30 días hábiles', cuida: 'Alojamiento, revisión de tareas automáticas y hasta tres horas de ajustes', previo: 'Todo lo de Conversión',
+    id: 'sistema', nombre: 'Sistema', precio: 34900, mes: 3990, anticipo: 100, plazo: '20 a 30 días hábiles', cuida: 'Alojamiento, revisión de tareas automáticas y hasta tres horas de ajustes', previo: 'Todo lo de Conversión',
     texto: 'Para que los mensajes se contesten aunque estés ocupado.',
     suma: ['Asistente en tu página o en WhatsApp', 'Una tarea automática más', 'Lista de contactos para ver en qué va cada uno', 'Piloto de 21 días'],
     alcance: [

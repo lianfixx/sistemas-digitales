@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { firmar } from './apoyo.mjs';
+import { planPorId, cobroInicial, pesos } from '../fuente/planes.mjs';
+const SISTEMA = cobroInicial(planPorId('sistema'));
 const { chromium } = createRequire('/')('playwright');
 const dir = mkdtempSync(join(tmpdir(), 'sd-')), P = 8799, S = 8798, base = `http://localhost:${P}`, sesiones = {};
 const falso = createServer((q, r) => { let c = ''; q.on('data', d => { c += d; }).on('end', () => {
@@ -35,8 +37,8 @@ try {
   await p.fill('#contacto-dato', '55 1234 5678'); await p.click('#enviar'); await p.waitForSelector('#recibido:not([hidden])'); const f = await p.innerText('#folio'); assert.match(f, /^SD-/); hecho(`el mensaje se manda y da folio`);
   await p.click('#otra'); assert.ok(await p.isVisible('#nombre'));
   assert.ok(await p.isHidden('#pagar')); await p.fill('#nombre', 'Con Enter'); await p.fill('#contacto-dato', '55 8765 4321'); await p.check('#acepto'); await p.press('#contacto-dato', 'Enter'); await p.waitForSelector('#recibido:not([hidden])'); hecho('la tecla Enter también manda el mensaje'); await p.click('#otra');
-  await p.locator('.plan:not([open])>summary', { hasText: 'Sistema' }).click(); await p.locator('.plan[open] .boton', { hasText: 'Contratar' }).click(); assert.match(await p.innerText('#nota-pago'), /\$28,900/);
-  await p.fill('#nombre', 'Ana Pérez'); await p.fill('#contacto-dato', 'ana@correo.mx'); await p.check('#acepto'); await p.waitForTimeout(1600); await p.click('#pagar'); await p.waitForURL(/checkout\.stripe\.com/); const [id, s] = Object.entries(sesiones)[0]; assert.equal(s.amount_total, 2890000); hecho('Contratar abre Stripe con $28,900');
+  await p.locator('.plan:not([open])>summary', { hasText: 'Sistema' }).click(); await p.locator('.plan[open] .boton', { hasText: 'Contratar' }).click(); assert.ok((await p.innerText('#nota-pago')).includes(pesos(SISTEMA)));
+  await p.fill('#nombre', 'Ana Pérez'); await p.fill('#contacto-dato', 'ana@correo.mx'); await p.check('#acepto'); await p.waitForTimeout(1600); await p.click('#pagar'); await p.waitForURL(/checkout\.stripe\.com/); const [id, s] = Object.entries(sesiones)[0]; assert.equal(s.amount_total, SISTEMA * 100); hecho(`Contratar abre Stripe con ${pesos(SISTEMA)}`);
   await p.goBack(); await p.waitForTimeout(300); assert.ok(await p.isEnabled('#pagar')); hecho('al regresar de Stripe los botones siguen vivos');
   await p.goto(`${base}/gracias/?pago=${id}`); await p.waitForSelector('text=todavía no aparece'); s.payment_status = 'paid';
   const ev = JSON.stringify({ type: 'checkout.session.completed', data: { object: s } });
