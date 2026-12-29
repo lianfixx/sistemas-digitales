@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## 2026-12-29 · Rediseño «Dos trazos»: sistema de diseño, plan y estudio
+
+- Agente: Claude Code (sesión en la nube con Emi)
+- Solicitud: Emi, 28/12/2026, en chat: decir en qué estábamos y qué continúa, hacer el `DESIGN.md` minimalista, natural y sin apariencia de plantilla, con three.js y animación, y generar el plan. Es el pedido expreso de cambio visual que exige `ia/REGLAS.md`.
+- Cambios: propuesta nueva, separada de la reconstrucción del 12/11. `DESIGN.md` fija idea, valores, proporción, 3D, movimiento, voz, componentes y accesibilidad. `docs/PLAN-REDISENO.md` trae diagnóstico, estructura, fases, pruebas, riesgos y decisiones. `estudio/` es una muestra funcional de portada y planes; lleva `noindex` y no es el sitio. `README.md` e `INSPECCION-PUBLICA.md` aclaran que la copia estática no se parece al sitio publicado. No se modificó ninguna página existente ni el sitio publicado.
+- Archivos: `DESIGN.md`, `docs/PLAN-REDISENO.md`, `estudio/index.html`, `estudio/estudio.css`, `estudio/estudio.js`, `estudio/trazo.js`, `estudio/figuras.js`, `estudio/fuentes/dm-sans-latin.woff2`, `README.md`, `docs/INSPECCION-PUBLICA.md`, `CHANGELOG.md`.
+- Verificación: linter de `@google/design.md` 0.5.0 → aprobado (0 errores, 0 avisos); exportación a variables de diseño → aprobado; consola del estudio en Chromium → sin errores; axe 4.10.2 (WCAG 2.2 AA y buenas prácticas) en 390 y 1440 px → 0 fallas; desborde lateral en 320, 360, 390, 768, 1024, 1440 y 1920 px → ninguno; sin three.js → queda el dibujo plano en las cuatro figuras; peso del 3D empacado → 115 KB en brotli; `python3 -m unittest discover -s ia -p 'test_*.py'` y `python3 ia/verificar.py ci` → aprobado.
+- No ejecutado: teléfono real, Safari, Firefox, tarjeta gráfica real y lector de pantalla. En el estudio la lista de planes necesita JavaScript; en la página final irá escrita en HTML. No pasó por Figma: no está conectado.
+- Pendiente: visto bueno de Emi y las ocho decisiones de `docs/PLAN-REDISENO.md`, sección 7.
+
 ## 2026-11-25 · Control automático entre IA (registro y secretos)
 
 - Agente: claude.ai (sesión en la nube desde Claude in Chrome, claude-opus-5-5)

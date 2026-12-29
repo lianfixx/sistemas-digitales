@@ -6,6 +6,14 @@ Sitio público: https://emiliano-milla.emilianomilla.chatgpt.site
 
 Sitio/experiencia de Sistemas Digitales. El repositorio fue creado vacío; la fuente editable de la plataforma de origen no está disponible en este repositorio y debe localizarse o reconstruirse con evidencia.
 
+**Actualización del 29/12/2026.** Hay una propuesta de rediseño pedida por Emi, aún sin aprobar ni publicar: [`DESIGN.md`](DESIGN.md) (sistema de diseño), [`docs/PLAN-REDISENO.md`](docs/PLAN-REDISENO.md) (plan) y [`estudio/`](estudio/) (muestra funcional). Las páginas de la raíz son la reconstrucción del 12/11/2026 y no se parecen al sitio publicado; no sirven como referencia de diseño.
+
+Para ver el estudio en una computadora:
+
+```bash
+python3 -m http.server 8000 --directory estudio
+```
+
 ## Regla de diseño
 
 Preservar la identidad visual y los elementos aprobados. No inventar planes, precios, integraciones, funcionalidades ni condiciones comerciales; validar cada dato con fuentes vigentes.

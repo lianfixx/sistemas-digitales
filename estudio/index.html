@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Sistemas Digitales, estudio</title>
+<meta name="claude:search" content="Estudio de diseño para la página de un servicio de sitios web y asistentes para negocios. El monograma SD aparece en 3D como dos trazos que siguen al puntero y se vuelven a dibujar como un local, una cita o una conversación al abrir cada plan. Fondo blanco, un solo color y lista de precios en forma de menú.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="fuentes/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estudio.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="saltar" href="#planes">Ir a los planes</a>
+
+<header>
+  <a class="marca" href="#inicio" aria-label="Sistemas Digitales, inicio">
+    <svg viewBox="12 18 210 124" aria-hidden="true"><path d="M104 31H57C35 31 24 43 24 57s11 23 33 23h17c22 0 33 10 33 24s-11 25-33 25H27M142 129V31h19c33 0 55 20 55 49s-22 49-55 49h-19"/></svg>
+    <span>sistemas digitales.</span>
+  </a>
+  <nav aria-label="Principal"><a href="#planes">Planes</a><a href="https://emilianomilla.site/negocios/asistente">Asistente</a></nav>
+</header>
+
+<main id="inicio">
+  <section class="portada">
+    <div class="ancla" data-ancla>
+      <svg viewBox="0 0 240 160" aria-hidden="true"><path d="M104 31H57C35 31 24 43 24 57s11 23 33 23h17c22 0 33 10 33 24s-11 25-33 25H27"/><path d="M142 129V31h19c33 0 55 20 55 49s-22 49-55 49h-19"/></svg>
+    </div>
+    <fieldset class="muestras" id="muestras"><legend>Color del trazo, solo en este estudio</legend></fieldset>
+    <div class="pie-portada">
+      <h1>La página de tu negocio, lista para recibir clientes.</h1>
+      <div class="accion">
+        <p>Sitio, agenda, cobros y asistente. Tú decides hasta dónde llega.</p>
+        <a class="boton" href="#planes">Ver planes</a>
+        <span>Desde $7,900 MXN, IVA incluido</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="planes" id="planes">
+    <div class="escena"><div class="ancla" data-ancla><svg id="plano" viewBox="0 0 240 160" aria-hidden="true"></svg></div></div>
+    <div class="carta">
+      <h2>Elige hasta dónde llega.</h2>
+      <p class="nota">Cada plan incluye el anterior. Pagas una vez y el mantenimiento es opcional. Precios en pesos, con IVA.</p>
+      <div id="lista"></div>
+      <p class="nota chica">Dominio, licencias, consumo de IA y mensajería, comisiones de pago y publicidad se pagan por separado. <a href="https://emilianomilla.site/negocios/terminos">Condiciones</a></p>
+    </div>
+  </section>
+</main>
+
+<footer><span>sistemas digitales.</span><span>Ciudad de México y proyectos remotos</span></footer>
+
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<script type="module" src="estudio.js"></script>
+</body>
+</html>

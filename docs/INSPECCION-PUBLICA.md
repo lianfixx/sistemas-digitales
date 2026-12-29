@@ -49,3 +49,13 @@ Se incorporó a `terminos.html` el texto público inspeccionado, versión **sd-2
 6. Ejecutar pruebas de teclado, móvil, formularios y rutas, y comparación visual.
 
 La implementación en este repositorio es reconstrucción estática; no contiene backend, checkout, automatizaciones ni integración real con FORJA.
+
+## Corrección del 29 de diciembre de 2026
+
+Revisión de las cinco páginas públicas en Chromium a 1440 y 390 px, solo lectura. Todas respondieron 200 y sin errores de consola.
+
+- **La reconstrucción no coincide con el sitio publicado.** Publicado: fondo blanco, DM Sans, monograma SD de dos trazos, tres columnas separadas por líneas, bloque negro «La atención sigue aquí.», preguntas y solicitud de plan. Copia: fondo crema `#f7f6f2`, Manrope, etiquetas sobre los títulos y tarjetas.
+- Precios, mantenimientos y plazos de los tres planes siguen iguales a los del 12/11.
+- `/negocios/contratar` dice «El pago en línea aún no está disponible» y recibe solicitudes por formulario.
+- En 390 px un título sale sin espacio: «La atenciónsigue aquí.»
+- El DNS de `emilianomilla.site` está en Alibaba y el dominio completo lo sirve ChatGPT. Cambiar solo `/negocios` no es posible sin mover el resto.
