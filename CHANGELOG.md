@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## 2026-12-29 · Auditoría del responsive
+
+- Agente: Claude Code (sesión en la nube con Emi)
+- Solicitud: Emi, 29/12/2026, en chat: «Audítame a fondo de manera perfecta el responsive de la página».
+- Hallazgos: en pantallas de 320 px con poca altura, y con zoom de 400 %, la página se salía 35 px a la derecha; con el teléfono acostado el botón «Ver planes» quedaba fuera de la primera pantalla; tabletas y teléfonos acostados se veían como un teléfono parado estirado; un botón del formulario se partía entre 1102 y 1132 px; el nombre del plan chocaba con el precio abajo de 300 px; con letra agrandada las palabras se partían; la letra no respetaba el tamaño elegido en el navegador; en teléfono los botones se quedaban pintados al tocarlos; había renglones de más de 100 letras.
+- Cambios: dos mitades desde 700 px y en teléfonos acostados desde 640; portada acostada con el dibujo a la izquierda; letra en `rem` y cortes en `em`; botones, campos y precios que bajan de renglón solos; párrafos con ancho máximo y sin palabras sueltas; lienzo 3D que no cambia de tamaño con la barra de direcciones, con tope de puntos para monitores enormes; confirmación de envío siempre a la vista; dibujo plano igual al 3D en planes y esquina de la D cerrada; imágenes de Trabajos a la medida del teléfono; prueba nueva `npm run tamanos`.
+- Archivos: `fuente/css/sitio.css`, `fuente/js/`, `fuente/paginas.mjs`, `fuente/planes.mjs`, `fuente/estatico/img/`, `pruebas/tamanos.mjs`, `herramientas/revisar-pagina.mjs`, `herramientas/vista-previa.mjs`, `package.json`, `DESIGN.md`, `README.md`, `docs/LANZAMIENTO.md`.
+- Verificación: `npm run tamanos` → 954 pantallas sin fallas, y la versión anterior reprueba la misma prueba con 10; Firefox 162 y WebKitGTK 2.52, el motor de Safari, → 24 de 24 cada uno; tocar, abrir, llenar y girar en 16 pantallas → 208 acciones, y en línea 77, sin fallas; 128 aperturas de planes sin perder el nombre de vista; 48 comparaciones del 3D contra el dibujo plano; `npm run probar` → 33 de 33; `node pruebas/recorrido.mjs` → 14 de 14; `revisar-pagina.mjs` en línea → nada por arreglar.
+- No ejecutado: teléfono físico, ni Safari en iPhone. El motor es el mismo, pero no la aplicación ni su teclado.
+- Pendiente: que Emi la abra en su teléfono, parado y acostado.
+
 ## 2026-12-29 · Sistema pasa a $34,900
 
 - Agente: Claude Code (sesión en la nube con Emi)

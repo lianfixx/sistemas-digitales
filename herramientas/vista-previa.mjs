@@ -3,7 +3,7 @@
 import { cp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 const P = new URL('../publico/', import.meta.url), V = new URL('../vista-previa/', import.meta.url);
 const leer = r => readFile(new URL(r, P), 'utf8'), poner = (r, t) => writeFile(new URL(r, V), t);
-const relativo = h => h.replace(/(href|src)="\/(img|fuentes|sitio)/g, '$1="$2').replace(/href="\/(condiciones|privacidad)\/"/g, 'href="$1.html" data-hoja').replace(/href="\/(#[\w-]*)?"/g, (_, a) => `href="${a || '#inicio'}"`);
+const relativo = h => h.replace(/srcset="[^"]*"/g, s => s.replaceAll('/img/', 'img/')).replace(/(href|src)="\/(img|fuentes|sitio)/g, '$1="$2').replace(/href="\/(condiciones|privacidad)\/"/g, 'href="$1.html" data-hoja').replace(/href="\/(#[\w-]*)?"/g, (_, a) => `href="${a || '#inicio'}"`);
 await rm(V, { recursive: true, force: true }); await mkdir(V, { recursive: true });
 for (const d of ['img', 'fuentes']) await cp(new URL(d, P), new URL(d, V), { recursive: true });
 await poner('sitio.css', `${(await leer('sitio.css')).replaceAll('/fuentes/', 'fuentes/')}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Revisa cualquier página de Emi antes de publicarla. Sirve para un sitio local o ya publicado.
 //   node revisar-pagina.mjs http://localhost:8787/ [otra-url ...]
-// Abre la página en siete tamaños, aprieta cada botón, prueba cada enlace, la recorre con teclado, la abre sin
+// Abre la página en ocho tamaños, aprieta cada botón, prueba cada enlace, la recorre con teclado, la abre sin
 // JavaScript, le quita la tarjeta gráfica y revisa seguridad, accesibilidad, textos y alineación.
 // ✗ hay que arreglarlo. ! conviene mirarlo. Termina con código 1 si queda algún ✗.
 // Nunca manda formularios con datos: los botones de envío se prueban vacíos.
@@ -12,7 +12,7 @@ const busca = n => { for (const r of [req, createRequire('/'), createRequire(pro
 const pw = busca('playwright'); if (!pw) { console.error('Falta Playwright. npm i -D playwright axe-core && npx playwright install chromium'); process.exit(2); }
 const { chromium } = req(pw), axe = busca('axe-core');
 const urls = process.argv.slice(2).filter(a => /^https?:/.test(a)); if (!urls.length) { console.error('Dime qué página reviso.'); process.exit(2); }
-const TAM = [[320, 640], [360, 740], [390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
+const TAM = [[320, 480], [360, 740], [390, 844], [844, 390], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
 const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 let malas = 0, dudas = 0;
 
@@ -119,7 +119,7 @@ for (const url of urls) {
     const [a, b] = await Promise.all([abrir({ javaScriptEnabled: false }, 300), abrir({}, 1500)]), txt = p => p.locator('body').innerText().then(t => t.replace(/\s+/g, ' ').length), [x, y] = [await txt(a), await txt(b)];
     di(x > y * .7, `Sin JavaScript se lee el ${Math.min(100, Math.round(x / y * 100))} % del texto`, `Sin JavaScript solo se lee el ${Math.round(x / y * 100)} %`);
     const hay = await b.evaluate(() => [...document.querySelectorAll('canvas')].some(c => c.getContext('webgl2')));
-    if (hay) { await b.evaluate(() => document.querySelectorAll('canvas').forEach(c => c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext())); await b.waitForTimeout(500); const d = await b.evaluate(() => { const v = [...document.querySelectorAll('svg,img')].some(e => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().height > 100 && e.getBoundingClientRect().top < innerHeight); const c = [...document.querySelectorAll('canvas')].every(c => getComputedStyle(c).opacity === '0' || !c.checkVisibility() || !c.isConnected); return v && c; }); di(d, 'Si el teléfono apaga el 3D queda el dibujo plano, nunca un cuadro negro', 'Si se pierde el 3D no hay imagen de respaldo'); }
+    if (hay) { await b.evaluate(() => document.querySelectorAll('canvas').forEach(c => c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext())); let d = false; for (let i = 0; i < 12 && !d; i++) { await b.waitForTimeout(350); d = await b.evaluate(() => { const v = [...document.querySelectorAll('svg,img')].some(e => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().height > 100 && e.getBoundingClientRect().top < innerHeight); const c = [...document.querySelectorAll('canvas')].every(c => getComputedStyle(c).opacity === '0' || !c.checkVisibility() || !c.isConnected); return v && c; }); } di(d, 'Si el teléfono apaga el 3D queda el dibujo plano, nunca un cuadro negro', 'Si se pierde el 3D no hay imagen de respaldo'); }
     await Promise.all([cerrar(a), cerrar(b)]);
   };
 

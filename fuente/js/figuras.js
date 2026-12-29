@@ -6,6 +6,7 @@ export const FIGURAS = {
     grosor: 8.5,
     a: 'M109 31H57C35 31 24 43 24 57s11 23 33 23h17c22 0 33 10 33 24s-11 25-33 25H22',
     b: 'M142 134V40q0-9 9-9h10c33 0 55 20 55 49s-22 49-55 49h-15',
+    plano: 'M142 137.5V40q0-9 9-9h10c33 0 55 20 55 49s-22 49-55 49h-27.5',   // sin volumen, la esquina de abajo se cierra aquí
   },
   presencia: {
     grosor: 5.6,

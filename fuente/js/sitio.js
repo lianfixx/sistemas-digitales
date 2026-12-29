@@ -15,7 +15,7 @@ let obra = null, lugar = 0;
 
 function plano(i) {
   const f = FIGURAS[toca[i]], [a, b] = anclas[i].querySelectorAll('path');
-  a.setAttribute('d', f.a); b.setAttribute('d', f.b);
+  a.setAttribute('d', f.a); b.setAttribute('d', f.plano || f.b);
   a.setAttribute('stroke-width', f.grosor * 2); b.setAttribute('stroke-width', f.grosor * 2);
 }
 function poner(i, figura) {
@@ -32,13 +32,13 @@ if (lista) {
   // Al abrir un plan se cierra el anterior y la lista se encoge. El nombre pulsado se queda a la vista.
   lista.addEventListener('click', e => {
     const s = e.target.closest('.plan>summary'); if (!s || s.parentElement.open) return;
-    const y0 = s.getBoundingClientRect().top, escena = anclas[1].getBoundingClientRect(), apilado = innerWidth <= 860;
+    const y0 = s.getBoundingClientRect().top, escena = anclas[1].getBoundingClientRect(), apilado = getComputedStyle(anclas[1]).position === 'sticky';
     const tope = apilado ? Math.max(escena.bottom, 64) + 14 : Math.max(100, innerHeight * .14), y1 = Math.min(y0, tope);
-    const ini = performance.now(), T = quieto ? 1 : 560;
+    const ini = performance.now(), T = quieto ? 1 : 560, fin = ini + T + 140;   // sigue un momento más, por si el navegador reacomoda la página después
     (function seguir(t) {
       const k = Math.min(1, Math.max(0, (t - ini) / T)), y = y0 + (y1 - y0) * (1 - (1 - k) ** 3), d = s.getBoundingClientRect().top - y;
       if (Math.abs(d) > .5) scrollBy({ top: d, behavior: 'instant' });
-      if (k < 1) requestAnimationFrame(seguir);
+      if (t < fin) requestAnimationFrame(seguir);
     })(ini);
   });
 }
@@ -128,7 +128,7 @@ if (forma) {
     if (r?.ok && pagando && /^https:\/\/checkout\.stripe\.com\//.test(j.url)) { location.assign(j.url); return; }
     todos.forEach(b => { b.disabled = false; }); boton.textContent = antes;
     if (r?.ok && j.folio) {
-      $('folio').textContent = j.folio; forma.hidden = true; $('recibido').hidden = false; $('recibido').focus({ preventScroll: true });
+      $('folio').textContent = j.folio; forma.hidden = true; $('recibido').hidden = false; $('recibido').focus({ preventScroll: true }); $('recibido').scrollIntoView({ block: 'nearest' });
       poner(toca.length - 1, 'listo'); return;
     }
     const conFalla = Object.entries(j.campos || {}).map(([c, t]) => falla(c, t)).filter(Boolean);

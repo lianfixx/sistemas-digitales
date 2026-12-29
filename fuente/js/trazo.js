@@ -176,9 +176,13 @@ export function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) 
   const puntero = { x: 0, y: 0, dentro: false, gx: 0, gy: 0 };
   A.pos.set(datos.sd.a); B.pos.set(datos.sd.b); A.hasta.set(datos.sd.a); B.hasta.set(datos.sd.b);
 
+  let nitidez = 0;
   function medir() {
-    ancho = lienzo.clientWidth; alto = lienzo.clientHeight; arriba = lienzo.getBoundingClientRect().top;   // el lienzo empieza bajo la barra
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(ancho, alto, false);
+    const w = lienzo.clientWidth, h = lienzo.clientHeight, n = Math.min(devicePixelRatio, 2, Math.sqrt(8.3e6 / (w * h)));   // tope de puntos para monitores enormes
+    arriba = lienzo.getBoundingClientRect().top;   // el lienzo empieza bajo la barra
+    if (w === ancho && h === alto && n === nitidez) return pedir();
+    ancho = w; alto = h; nitidez = n;
+    renderer.setPixelRatio(n); renderer.setSize(ancho, alto, false);
     camara.aspect = ancho / alto; camara.position.z = alto / 2 / Math.tan(camara.fov * Math.PI / 360);
     camara.far = camara.position.z + 3000; camara.updateProjectionMatrix(); pedir();
   }
@@ -255,14 +259,14 @@ export function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) 
   }
   const pedir = () => { if (!pedido) { pedido = requestAnimationFrame(cuadro); if (performance.now() - ultimo > 200) ultimo = performance.now() - 16; } };
 
-  addEventListener('resize', medir); addEventListener('scroll', pedir, { passive: true });
+  addEventListener('resize', medir); new ResizeObserver(medir).observe(lienzo); addEventListener('scroll', pedir, { passive: true });
   if (matchMedia('(hover: hover)').matches) {
     addEventListener('pointermove', v => { puntero.x = v.clientX; puntero.y = v.clientY; puntero.dentro = true; pedir(); }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { puntero.dentro = false; pedir(); });
   }
   // Si el teléfono le quita la tarjeta gráfica a la página, regresa el dibujo plano y no queda un cuadro negro.
   lienzo.addEventListener('webglcontextlost', e => { e.preventDefault(); document.documentElement.classList.remove('con-3d'); });
-  lienzo.addEventListener('webglcontextrestored', () => { document.documentElement.classList.add('con-3d'); medir(); });
+  lienzo.addEventListener('webglcontextrestored', () => { document.documentElement.classList.add('con-3d'); nitidez = 0; medir(); });
   medir();
 
   return {

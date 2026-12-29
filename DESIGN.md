@@ -193,8 +193,8 @@ Fondo blanco puro. Negro es el objeto, no la pantalla. Si el teléfono apaga el 
 
 - Títulos en peso 500, muy juntos (`-0.045em`), interlínea 1.04, repartidos con `text-wrap: balance`.
 - Los tamaños son fluidos. Portada `clamp(36px, 4.6vw, 72px)`. Sección y plan comparten `clamp(28px, 3vw, 42px)`, porque se leen en la misma línea.
-- Texto a 17 px. Nada por debajo de 15 px.
-- Renglones de 75 caracteres como máximo.
+- Texto a 17 px. Nada por debajo de 15 px. En el código van en `rem`, para que crezcan si la persona agranda la letra de su navegador.
+- Renglones de 75 caracteres en promedio, con párrafos de 36 em como máximo. Ninguna palabra sola al final.
 - Precios con cifras de ancho fijo (`tabular-nums`), alineados a la derecha.
 - Solo mayúscula inicial. Sin cursivas en títulos, sin etiquetas pequeñas arriba de los títulos, sin letra monoespaciada.
 
@@ -206,10 +206,15 @@ Fondo blanco puro. Negro es el objeto, no la pantalla. Si el teléfono apaga el 
 - Separación entre columnas `clamp(24px, 4vw, 64px)`. La columna derecha llega siempre al margen derecho.
 - En reposo los cables miran de frente, con sus líneas derechas. Solo se inclinan cuando el puntero los mueve.
 - Si un cable cierra sobre sí mismo, la separación entre sus puntas va arriba y al centro.
-- Escala de espacios 4, 8, 16, 32, 64 y 144. Navegación de 76 px en computadora y 64 px en teléfono.
+- Escala de espacios 4, 8, 16, 32, 64 y 144. Navegación de 76 px en computadora, 64 px en teléfono y tableta y 56 px en teléfono acostado.
 - La portada llena la pantalla, con el objeto arriba y promesa, acción y precio abajo.
-- **Teléfono (hasta 860 px).** Una columna, un solo margen. En planes el objeto se queda arriba mientras se lee.
-- Probado sin desborde en 320, 360, 390, 768, 1024, 1440 y 1920 px. Toda pantalla nueva pasa por `npm run revisar`, que también cuenta cuántas líneas de arranque hay. Hoy son dos.
+- **Teléfono parado (menos de 700 px).** Una columna, un solo margen. En planes el objeto se queda arriba mientras se lee.
+- **Tableta y teléfono acostado.** Dos mitades, igual que en computadora. Con poca altura la portada pone el objeto a la izquierda y la promesa a la derecha, para que el botón se vea sin bajar.
+- Los cortes de pantalla van en `em` y no en píxeles. Con la letra al doble, una computadora se acomoda como tableta.
+- Botones, campos y precio van lado a lado mientras quepan enteros. Cuando no, bajan de renglón. Nunca se parte una palabra.
+- Lo que cambia al pasar el puntero solo existe donde hay puntero. En un teléfono el botón no se queda pintado después de tocarlo.
+- El lienzo mide lo más alto que puede ser la pantalla, así el dibujo no brinca cuando el teléfono esconde su barra de direcciones.
+- Todo cambio visual pasa por `npm run tamanos`, que mide 954 pantallas de 256 a 3900 px con cada estado abierto, letra de hasta 200 % y zoom de hasta 400 %. Después, `npm run revisar`, que también cuenta cuántas líneas de arranque hay. Hoy son dos.
 
 ## Elevation & Depth
 

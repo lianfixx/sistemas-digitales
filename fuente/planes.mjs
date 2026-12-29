@@ -16,7 +16,7 @@ export const PLANES = [
   },
   {
     id: 'conversion', nombre: 'Conversión', precio: 14900, mes: 1690, anticipo: 100, plazo: '15 a 20 días hábiles', cuida: 'Alojamiento, revisión de conexiones y hasta una hora de ajustes', previo: 'Todo lo de Presencia',
-    texto: 'Para que agenden y te paguen desde la página.',
+    texto: 'Para que agenden y te paguen desde la página.',
     suma: ['Hasta cinco páginas', 'Agenda para una persona', 'Cobro de hasta cinco servicios', 'Dos tareas automáticas, como anotar cada cita en tu hoja'],
     alcance: [
       'Todo lo de Presencia, con un sitio de hasta cinco páginas.',

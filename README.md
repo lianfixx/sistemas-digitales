@@ -22,7 +22,7 @@ Sitio/experiencia de Sistemas Digitales. El repositorio fue creado vacío; la fu
 npm install && npm run ver
 ```
 
-`npm run probar` corre las pruebas, `node pruebas/recorrido.mjs` recorre la página como cliente con un Stripe simulado y `npm run revisar -- URL` revisa una página completa.
+`npm run probar` corre las pruebas, `npm run tamanos` mide la página en cientos de pantallas, `node pruebas/recorrido.mjs` recorre la página como cliente con un Stripe simulado y `npm run revisar -- URL` revisa una página completa.
 
 ## Regla de diseño
 

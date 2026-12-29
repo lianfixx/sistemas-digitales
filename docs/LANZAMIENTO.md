@@ -50,7 +50,7 @@ npx wrangler secret put AVISO_DE
 5. Publicar y revisar la dirección real.
 
 ```bash
-npm run probar && npm run listo && npx wrangler deploy
+npm run probar && npm run tamanos && npm run listo && npx wrangler deploy
 ```
 
 ```bash

@@ -12,7 +12,7 @@ const wa = texto => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(texto
 
 const dibujo = n => {
   const f = FIGURAS[n], g = f.grosor * 2;
-  return `<svg viewBox="0 0 240 160" aria-hidden="true" focusable="false"><path stroke-width="${g}" d="${f.a}"/><path stroke-width="${g}" d="${f.b}"/></svg>`;
+  return `<svg viewBox="0 0 240 160" aria-hidden="true" focusable="false"><path stroke-width="${g}" d="${f.a}"/><path stroke-width="${g}" d="${f.plano || f.b}"/></svg>`;
 };
 const ancla = n => `<div class="ancla" data-ancla="${n}">${dibujo(n)}</div>`;
 const lado = (id, titulo, extra) => `<div class="lado"><h2 id="t-${id}">${titulo}</h2>${extra}</div>`;
@@ -66,7 +66,7 @@ const plan = (p, i) => `<details class="plan" name="plan" data-id="${p.id}"${i ?
   <summary><h3>${p.nombre}</h3><span class="precio">${pesos(p.precio)}</span><span class="promesa">${esc(p.texto)}</span></summary>
   <div class="cuerpo">
     <ul class="suma">${p.previo ? li(p.previo, 'previo') : ''}${p.suma.map(t => li(t)).join('')}</ul>
-    <dl><dt>Entrega</dt><dd>${p.plazo}</dd><dt>Mantenimiento opcional</dt><dd>${pesos(p.mes)} al mes<small>${esc(p.cuida)}</small></dd></dl>
+    <dl><div><dt>Entrega</dt><dd>${p.plazo}</dd></div><div><dt>Mantenimiento opcional</dt><dd>${pesos(p.mes)} al mes<small>${esc(p.cuida)}</small></dd></div></dl>
     <details class="alcance"><summary>Ver todo lo que incluye</summary><ul>${p.alcance.map(t => li(t)).join('')}</ul></details>
     <div class="par"><a class="boton" href="#contacto" data-plan="${p.id}" data-foco="nombre">Contratar</a><a class="boton claro" href="#contacto" data-plan="${p.id}" data-foco="mensaje">Tengo dudas</a></div>
   </div>
@@ -105,7 +105,7 @@ export const inicio = () => marco({
 <section class="trabajos" id="trabajos" aria-labelledby="t-trabajos">
   <h2 id="t-trabajos">Trabajos</h2>
   <div class="mitades">${TRABAJOS.map(t => `<article>
-    <a href="${t.url}"><img src="/img/${t.img}.webp" width="1440" height="900" loading="lazy" decoding="async" alt="${esc(t.alt)}"></a>
+    <a href="${t.url}"><img src="/img/${t.img}.webp" srcset="/img/${t.img}-1080.webp 1080w, /img/${t.img}.webp 1440w" sizes="(max-width: 37.49em) 90vw, (max-width: 96em) 45vw, 670px" width="1440" height="900" loading="lazy" decoding="async" alt="${esc(t.alt)}"></a>
     <h3><a href="${t.url}">${t.nombre}</a></h3><p>${esc(t.texto)}</p>
   </article>`).join('')}</div>
 </section>
@@ -115,7 +115,7 @@ export const inicio = () => marco({
   <div class="lectura">
     <p class="grande">Soy Emiliano Milla. Tratas conmigo desde el primer mensaje hasta la entrega.</p>
     <p>Estudié Derecho, así que también cuido lo que casi siempre se deja al final, como el aviso de privacidad y las condiciones de venta.</p>
-    <p>En mi canal de YouTube hago cosas que uno siempre deja para después y cuento cómo me fue.</p>
+    <p>En mi canal de YouTube hago cosas que uno siempre deja para después y cuento cómo&nbsp;me&nbsp;fue.</p>
     <p><a class="boton claro" href="${C.canal}">Ver el canal</a></p>
   </div>
 </section>
