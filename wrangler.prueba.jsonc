@@ -1,5 +1,5 @@
 {
-  // Copia de prueba, autorizada por Emi el 29/12/2026. Tiene su propia base, no cobra y no sale en buscadores.
+  // Copia de prueba, autorizada por Emi el 29/12/2026. Tiene su propia base y no sale en buscadores. Solo acepta llaves de prueba de Stripe, nunca las reales.
   // Lleva los archivos dentro del servidor porque desde la nube de Claude Code no se pueden subir aparte.
   "name": "sistemas-digitales-prueba",
   "main": "servidor/prueba.mjs",
@@ -9,6 +9,8 @@
     { "name": "LIMITE", "namespace_id": "7201", "simple": { "limit": 5, "period": 60 } },
     { "name": "CONSULTA", "namespace_id": "7202", "simple": { "limit": 30, "period": 60 } }
   ],
+  // Permite abrir el pago aquí sin domicilio publicado. No va en la página definitiva. El pago sigue apagado hasta que Emi guarde las dos llaves de prueba.
+  "vars": { "DOMICILIO_PRUEBA": "1" },
   "triggers": { "crons": ["20 14 * * *"] },
   // Solo se guardan los errores del servidor. El registro de cada visita va apagado porque incluye la dirección de internet.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },

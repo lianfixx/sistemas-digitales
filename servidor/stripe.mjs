@@ -1,5 +1,5 @@
 // Cliente mínimo de Stripe, sin dependencias. Mismo patrón que ya cobra en vicente-diablo.
-// La cuenta es la de Emi y tiene otros negocios: todo lleva `metadata.sitio` y se exige al leerlo.
+// La cuenta se llama «Sistemas Digitales», es la de Emi y también cobra lo de vicente-diablo. Por eso todo lleva `metadata.sitio` y se exige al leerlo.
 import { SITIO, Falla } from './util.mjs';
 
 export const VERSION_API = '2026-11-18.endive';
@@ -38,7 +38,7 @@ export const abrirPago = (env, origen, orden, plan) => stripe(env, 'POST', '/v1/
   client_reference_id: orden.folio,
   adaptive_pricing: { enabled: false },
   branding_settings: { display_name: 'Sistemas Digitales' },
-  payment_intent_data: { receipt_email: orden.correo || undefined, description: `Plan ${plan.nombre}, folio ${orden.folio}`, metadata: { sitio: SITIO, folio: orden.folio } },
+  payment_intent_data: { statement_descriptor_suffix: 'SISTEMASDG', receipt_email: orden.correo || undefined, description: `Plan ${plan.nombre}, folio ${orden.folio}`, metadata: { sitio: SITIO, folio: orden.folio } },
   metadata: { sitio: SITIO, folio: orden.folio, plan: plan.id },
   success_url: `${origen}/gracias/?pago={CHECKOUT_SESSION_ID}`,
   cancel_url: `${origen}/#contacto`,

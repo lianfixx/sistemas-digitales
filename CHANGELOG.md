@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## 2026-12-30 · Stripe listo para la copia de prueba
+
+- Agente: Claude Code (sesión en la nube con Emi)
+- Solicitud: Emi, 30/12/2026, en chat: «Ya tengo stripe, configura también para este proyecto».
+- Cambios: la copia de prueba ya puede abrir el pago en cuanto Emi guarde las dos llaves de prueba. Con una llave real sigue cerrado. El cargo termina en `SISTEMASDG` en el estado de cuenta, para que quien paga lo reconozca aunque la cuenta cobre también para otros negocios.
+- Archivos: `servidor/index.mjs`, `servidor/stripe.mjs`, `wrangler.prueba.jsonc`, `pruebas/servidor.test.mjs`, `docs/LANZAMIENTO.md`.
+- Verificación: `npm run probar` → 35 de 35, dos pruebas nuevas; copia en línea actualizada, `/api/estado` responde `{"pago":false}` sin llaves y el webhook rechaza un aviso sin firma con 400.
+- No ejecutado: ningún pago con Stripe, ni de prueba ni real, porque faltan las llaves.
+- Pendiente: que Emi guarde las llaves de prueba y se haga una compra de principio a fin. El sitio `emilianomilla.site/negocios` no se tocó.
+
 ## 2026-12-30 · Página más fluida
 
 - Agente: Claude Code (sesión en la nube con Emi)

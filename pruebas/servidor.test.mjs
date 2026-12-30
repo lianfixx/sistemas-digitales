@@ -1,3 +1,4 @@
+import { CONFIG } from '../fuente/config.mjs';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import servidor, { tareaDiaria } from '../servidor/index.mjs';
@@ -171,4 +172,15 @@ test('en IPv6 cuenta la red completa y no cada dirección', async () => {
 test('los correos raros se revisan antes de guardarlos', () => {
   for (const c of ['ana@correo.mx', 'a.b+c@sub.correo.com.mx', 'josé@correo.mx']) assert.ok(esCorreo(c), c);
   for (const c of ['ana@correo.com)', '(ana@correo.com', 'ana@correo..com', 'ana@-correo.com', 'ana@correo', 'ana:x@correo.com', '.ana@correo.com']) assert.ok(!esCorreo(c), c);
+});
+test('la copia de prueba no cobra con una llave real', async () => {
+  const { cobra } = await import('../servidor/index.mjs'), e = conStripe();
+  assert.equal(cobra(e), true); assert.equal(cobra({ ...e, STRIPE_SECRET_KEY: 'rk_test_x' }), true);
+  for (const k of ['sk_live_x', 'rk_live_x', '']) assert.equal(cobra({ ...e, STRIPE_SECRET_KEY: k }), CONFIG.domicilio && CONFIG.aparte && k ? true : false, k);
+});
+test('el cargo lleva el nombre del negocio en el estado de cuenta', async () => {
+  const { abrirPago } = await import('../servidor/stripe.mjs'), previo = globalThis.fetch; let mandado = '';
+  globalThis.fetch = async (u, o) => { mandado = String(o.body); return new Response('{"id":"cs_test_123456789","url":"https://x"}'); };
+  try { await abrirPago({ STRIPE_SECRET_KEY: 'sk_test_x' }, O, { centavos: 790000, folio: 'A1', correo: '' }, { id: 'presencia', nombre: 'Presencia', plazo: 'x', anticipo: 100 }); } finally { globalThis.fetch = previo; }
+  const s = new URLSearchParams(mandado).get('payment_intent_data[statement_descriptor_suffix]'); assert.equal(s, 'SISTEMASDG'); assert.ok(s.length <= 10);
 });

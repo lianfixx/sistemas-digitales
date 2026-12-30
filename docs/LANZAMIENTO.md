@@ -70,7 +70,9 @@ El botón «Contratar y pagar» aparece solo cuando existen las dos llaves de St
 4. En Stripe, Configuración, Correos de clientes, encender los recibos de pagos exitosos. La página dice que Stripe manda el comprobante.
 5. `npm run listo -- --cobro`, una compra de prueba con las llaves de prueba y otra real de principio a fin, con su devolución.
 
-La cuenta de Stripe cobra también para otros negocios. Todo lo de esta página lleva la marca `sistemas-digitales` y lo ajeno se ignora.
+La cuenta de Stripe es la de Emi, «Sistemas Digitales», y cobra también para otros negocios. Todo lo de esta página lleva la marca `sistemas-digitales` y lo ajeno se ignora. En el estado de cuenta, el cargo termina en `SISTEMASDG`.
+
+Antes de cobrar de verdad se prueba en la copia de prueba, que ya tiene `DOMICILIO_PRUEBA`. Con las llaves del entorno de prueba guardadas como secretos del Worker `sistemas-digitales-prueba`, el botón de pago aparece solo. El webhook va a `https://sistemas-digitales-prueba.milla-abogados.workers.dev/api/webhook` con los mismos cuatro eventos. El formato del aviso tiene que ser «Instantánea», porque el servidor lee el objeto completo y con «Breve» no llega. Una llave real ahí no abre el pago.
 
 ## Seguridad, cómo quedó
 

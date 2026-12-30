@@ -11,8 +11,8 @@ import { json, Falla, mismoSitio, leerTexto, leerDatos, linea, parrafo, esCorreo
 import { stripe, esNuestro, ID_SESION, abrirPago, firmaValida } from './stripe.mjs';
 
 const DIA = 864e5;
-// Para cobrar hace falta publicar el domicilio y los gastos que van aparte (LFPC, arts. 7 BIS y 76 BIS). En pruebas se suplen con DOMICILIO_PRUEBA.
-export const cobra = env => Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && ((CONFIG.domicilio && CONFIG.aparte) || env.DOMICILIO_PRUEBA));
+// Para cobrar hace falta publicar el domicilio y los gastos que van aparte (LFPC, arts. 7 BIS y 76 BIS). DOMICILIO_PRUEBA los suple, pero solo con una llave de prueba.
+export const cobra = env => Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && ((CONFIG.domicilio && CONFIG.aparte) || (env.DOMICILIO_PRUEBA && /_test_/.test(env.STRIPE_SECRET_KEY))));
 
 async function limitar(env, request, cual) {
   const ip = red(request.headers.get('cf-connecting-ip') || 'local');
