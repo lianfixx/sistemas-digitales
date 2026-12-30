@@ -214,6 +214,10 @@ Fondo blanco puro. Negro es el objeto, no la pantalla. Si el teléfono apaga el 
 - Botones, campos y precio van lado a lado mientras quepan enteros. Cuando no, bajan de renglón. Nunca se parte una palabra.
 - Lo que cambia al pasar el puntero solo existe donde hay puntero. En un teléfono el botón no se queda pintado después de tocarlo.
 - El lienzo mide lo más alto que puede ser la pantalla, así el dibujo no brinca cuando el teléfono esconde su barra de direcciones.
+- El lienzo vive dentro del hueco del dibujo y baja junto con el texto. Solo se suelta mientras el objeto viaja de la portada a los planes.
+- Al bajar se mueve la cámara, no el objeto. El tejido y la sombra se rehacen solo cuando cambia la figura.
+- El 3D se prepara por pasos después de pintar la página, con el dibujo plano a la vista. Nada bloquea el primer toque.
+- Planes y preguntas abren en medio segundo en todos los navegadores. Donde el navegador no sabe animar hasta una altura automática, lo hace `sitio.js`.
 - Todo cambio visual pasa por `npm run tamanos`, que mide 954 pantallas de 256 a 3900 px con cada estado abierto, letra de hasta 200 % y zoom de hasta 400 %. Después, `npm run revisar`, que también cuenta cuántas líneas de arranque hay. Hoy son dos.
 
 ## Elevation & Depth

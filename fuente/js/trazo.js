@@ -1,6 +1,7 @@
 // Dos trazos: el monograma SD en 3D, que se vuelve a dibujar en cada parte de la página.
 import * as THREE from 'three';
 import { FIGURAS } from './figuras.js';
+import { repartir } from './linea.js';
 
 const N = 260;          // puntos por trazo
 const LADOS = 24;       // lados del tubo
@@ -9,13 +10,8 @@ const vaiven = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 function muestrear(d, z = 0) {
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  p.setAttribute('d', d);
-  const L = p.getTotalLength(), r = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) {
-    const q = p.getPointAtLength(L * i / (N - 1));
-    r[i * 3] = q.x - 120; r[i * 3 + 1] = 80 - q.y; r[i * 3 + 2] = z;
-  }
+  const p = repartir(d, N), r = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { r[i * 3] = p[i * 2] - 120; r[i * 3 + 1] = 80 - p[i * 2 + 1]; r[i * 3 + 2] = z; }
   return r;
 }
 
@@ -43,6 +39,7 @@ function tejido(max) {
 }
 const HILOS = 9;        // hilos alrededor del cable
 const FUNDA = 7;        // puntos cubiertos por la funda negra de cada extremo
+const COS = Float32Array.from({ length: LADOS + 1 }, (_, j) => Math.cos(j / LADOS * Math.PI * 2)), SEN = Float32Array.from({ length: LADOS + 1 }, (_, j) => Math.sin(j / LADOS * Math.PI * 2));
 
 class Trazo {
   constructor(material, fundas = [true, true]) {
@@ -116,7 +113,7 @@ class Trazo {
       const o = i * 3, tx = T[o], ty = T[o + 1], tz = T[o + 2], ax = K[o], ay = K[o + 1], az = K[o + 2];
       const bx = ty * az - tz * ay, by = tz * ax - tx * az, bz = tx * ay - ty * ax, k = Math.sqrt(1 - inc * inc);
       for (let j = 0; j < V; j++) {
-        const g = j / LADOS * Math.PI * 2, cs = Math.cos(g), sn = Math.sin(g), v = (s * V + j) * 3, w = (s * V + j) * 2;
+        const cs = COS[j], sn = SEN[j], v = (s * V + j) * 3, w = (s * V + j) * 2;
         U[w] = j / LADOS * HILOS; U[w + 1] = recorrido / vuelta;
         const x = ax * cs + bx * sn, y = ay * cs + by * sn, z = az * cs + bz * sn;
         P[v] = c[o] + tx * av + x * r; P[v + 1] = c[o + 1] + ty * av + y * r; P[v + 2] = c[o + 2] + tz * av + z * r;
@@ -144,53 +141,71 @@ function luzDeEstudio(renderer) {
   g.dispose(); return t;
 }
 
-export function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) {
+const respiro = () => new Promise(r => setTimeout(r));   // deja que la página atienda un toque entre paso y paso
+/** Los programas de la tarjeta gráfica se preparan aparte. Mientras tanto la página ya se usa, con el dibujo plano. */
+export async function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.autoUpdate = false;   // la sombra solo se rehace cuando cambia la figura
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.debug.checkShaderErrors = false;
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(26, 1, 10, 9000);
   escena.environment = luzDeEstudio(renderer); escena.environmentIntensity = .82;
 
+  await respiro();
   const [relieve, tono] = tejido(renderer.capabilities.getMaxAnisotropy());
   const material = new THREE.MeshPhysicalMaterial({
     vertexColors: true, map: tono, normalMap: relieve, normalScale: new THREE.Vector2(.9, .9),
     roughness: .74, sheen: .5, sheenRoughness: .45, sheenColor: new THREE.Color(1, 1, 1),
   });
   const A = new Trazo(material), B = new Trazo(material);
-  A.pintar(color); B.pintar(color);
+  A.pintar(color); B.pintar(color); await respiro();
   const raiz = new THREE.Group(), giro = new THREE.Group();
   giro.add(A.malla, B.malla); raiz.add(giro); escena.add(raiz);
 
   const sol = new THREE.DirectionalLight(0xffffff, 1.5);
   sol.position.set(-90, 170, 230); sol.castShadow = true;
+  Object.assign(sol.shadow.camera, { left: -200, right: 200, top: 170, bottom: -170, near: 40, far: 520 });
   sol.shadow.mapSize.set(1024, 1024); sol.shadow.radius = 14; sol.shadow.blurSamples = 20; sol.shadow.bias = -.0004;
   raiz.add(sol, sol.target);
   const pared = new THREE.Mesh(new THREE.PlaneGeometry(330, 260), new THREE.ShadowMaterial({ opacity: .13 }));
   pared.position.z = -17; pared.receiveShadow = true; raiz.add(pared);
 
-  const datos = {};
-  for (const [k, f] of Object.entries(FIGURAS)) datos[k] = { a: muestrear(f.a), b: muestrear(f.b, f.zb || 0), grosor: f.grosor };
+  const guardadas = {}, datos = k => guardadas[k] ||= { a: muestrear(FIGURAS[k].a), b: muestrear(FIGURAS[k].b, FIGURAS[k].zb || 0), grosor: FIGURAS[k].grosor };
 
   let actual = 'sd', t0 = -1, dur = 1150, radio = FIGURAS.sd.grosor, r0 = radio, r1 = radio;
   let nace = quieto ? 1 : 0, nacio = -1, ancho = 0, alto = 0, arriba = 0, lugar = -1, ultimo = 0, pedido = 0;
   const puntero = { x: 0, y: 0, dentro: false, gx: 0, gy: 0 };
-  A.pos.set(datos.sd.a); B.pos.set(datos.sd.b); A.hasta.set(datos.sd.a); B.hasta.set(datos.sd.b);
+  { const d = datos('sd'); A.pos.set(d.a); B.pos.set(d.b); A.hasta.set(d.a); B.hasta.set(d.b); }
+  let cambio = true, X = 0, Y = 0, E = 1, ox = 0, oy = 0;   // si la figura cambió, dónde está el objeto y dónde empieza el lienzo
 
-  let nitidez = 0;
+  let nitidez = 0, W = 0, H = 0;
+  const marco = document.body, barra = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav')) || 0;
+  const caja = e => { const r = e.getBoundingClientRect(); return { left: r.left, width: r.width, height: r.height, top: r.top - arriba, bottom: r.bottom - arriba }; };
+  const cabe = r => Math.min(r.width / 240, r.height / 160);
   function medir() {
-    const w = lienzo.clientWidth, h = lienzo.clientHeight, n = Math.min(devicePixelRatio, 2, Math.sqrt(8.3e6 / (w * h)));   // tope de puntos para monitores enormes
-    arriba = lienzo.getBoundingClientRect().top;   // el lienzo empieza bajo la barra
-    if (w === ancho && h === alto && n === nitidez) return pedir();
-    ancho = w; alto = h; nitidez = n;
-    renderer.setPixelRatio(n); renderer.setSize(ancho, alto, false);
-    camara.aspect = ancho / alto; camara.position.z = alto / 2 / Math.tan(camara.fov * Math.PI / 360);
-    camara.far = camara.position.z + 3000; camara.updateProjectionMatrix(); pedir();
+    arriba = barra(); ancho = document.documentElement.clientWidth;
+    lienzo.style.width = `${ancho}px`; lienzo.style.minHeight = '0'; alto = lienzo.offsetHeight;   // el lienzo empieza bajo la barra
+    // En una pantalla muy baja el objeto puede ser más alto que la pantalla. El lienzo crece lo que haga falta.
+    const h = Math.max(alto, Math.ceil(215 * Math.max(...anclas.map(e => cabe(caja(e)))))), n = Math.min(devicePixelRatio, 2, Math.sqrt(8.3e6 / (ancho * h)));   // tope de puntos para monitores enormes
+    lienzo.style.minHeight = `${h}px`;
+    if (ancho !== W || h !== H || n !== nitidez) { W = ancho; H = h; nitidez = n; renderer.setPixelRatio(n); renderer.setSize(W, H, false); }
+    pedir();
+  }
+
+  // El lienzo vive dentro del hueco donde está el objeto, así el navegador lo mueve junto con el texto al bajar
+  // y no hay que dibujarlo otra vez. Solo se suelta mientras el objeto viaja de un hueco al otro.
+  function acomodar(hueco, r) {
+    const casa = hueco || marco; if (lienzo.parentNode !== casa) { casa.append(lienzo); lienzo.classList.toggle('suelto', !hueco); }
+    // Solo depende del tamaño del hueco. Mientras la página baja no se escribe nada.
+    const x = hueco ? Math.floor(r.left + (r.width - W) / 2) - r.left - hueco.clientLeft : 0, y = hueco ? Math.round((r.height - H) / 2) - hueco.clientTop : arriba;
+    if (lienzo.dataset.en !== `${x} ${y}`) { lienzo.dataset.en = `${x} ${y}`; lienzo.style.left = `${x}px`; lienzo.style.top = `${y}px`; }
+    ox = hueco ? r.left + hueco.clientLeft + x : 0; oy = hueco ? r.top + hueco.clientTop + y : 0;
   }
 
   // Cada ancla es un hueco real de la página. Entre dos huecos vecinos que se ven a la vez el objeto
   // viaja con el scroll. Si el anterior ya salió de la pantalla, aparece directo en el siguiente.
   function colocar() {
-    const c = anclas.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, width: r.width, height: r.height, top: r.top - arriba, bottom: r.bottom - arriba }; });
+    const c = anclas.map(caja);
     let i = 0, f = 0;
     for (let k = 1; k < c.length; k++) {
       if (c[k].top >= alto * .98) break;
@@ -198,25 +213,22 @@ export function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) 
       const g = antes && k === 1 ? vaiven(limitar((alto * .86 - c[k].top) / (alto * .62), 0, 1)) : 1;
       i = g < 1 ? k - 1 : k; f = g < 1 ? g : 0;
     }
-    const h = c[i], p = c[Math.min(i + 1, c.length - 1)];
-    const caben = r => Math.min(r.width / 240, r.height / 160), mez = (x, y) => x + (y - x) * f;
-    const e = mez(caben(h), caben(p));
-    if (Math.abs(e - raiz.scale.x) > 1e-4) {   // la cámara de sombra no hereda la escala
-      raiz.scale.setScalar(e);
-      Object.assign(sol.shadow.camera, { left: -200 * e, right: 200 * e, top: 170 * e, bottom: -170 * e, near: 40 * e, far: 520 * e });
-      sol.shadow.camera.updateProjectionMatrix();
-    }
-    raiz.position.set(mez(h.left + h.width / 2, p.left + p.width / 2) - ancho / 2, alto / 2 - mez(h.top + h.height / 2, p.top + p.height / 2), 0);
-    const sitio = f > .5 ? i + 1 : i;
-    if (sitio !== lugar) { const salto = lugar >= 0 && !(sitio < 2 && lugar < 2); lugar = sitio; alLlegar(sitio, salto); }
-    return e;
+    const h = c[i], p = c[Math.min(i + 1, c.length - 1)], mez = (x, y) => x + (y - x) * f;
+    E = mez(cabe(h), cabe(p)); X = mez(h.left + h.width / 2, p.left + p.width / 2) - ancho / 2; Y = alto / 2 - mez(h.top + h.height / 2, p.top + p.height / 2);
+    const sitio = f > .5 ? i + 1 : i, mudanza = sitio !== lugar;
+    acomodar(f > 0 ? null : anclas[i], h);
+    // Se mueve la cámara y no el objeto. Se ve igual, y la sombra y el tejido sirven mientras la figura no cambie.
+    const lejos = alto / 2 / Math.tan(13 * Math.PI / 180) / E;
+    camara.fov = 26; camara.aspect = ancho / alto; camara.near = 10 / E; camara.far = lejos + 3000 / E; camara.position.set(-X / E, -Y / E, lejos);
+    camara.setViewOffset(ancho, alto, ox, oy, W, H);
+    if (mudanza) { const salto = lugar >= 0 && !(sitio < 2 && lugar < 2); lugar = sitio; alLlegar(sitio, salto); }
   }
 
   function cuadro(ms) {
     pedido = 0;
     const dt = limitar((ms - ultimo) / 1000, .001, .034); ultimo = ms;
     let vivo = false;
-    if (nace < 1) { if (nacio < 0) nacio = ms; nace = limitar((ms - nacio - 80) / 1700, 0, 1); vivo = true; }
+    if (nace < 1) { if (nacio < 0) nacio = ms; nace = limitar((ms - nacio - 80) / 1700, 0, 1); vivo = cambio = true; }
     if (t0 >= 0 || t0 === -2) {
       if (t0 === -2) t0 = ms;
       const t = quieto ? 1 : limitar((ms - t0) / dur, 0, 1); vivo = vivo || t < 1;
@@ -226,60 +238,64 @@ export function iniciar({ lienzo, anclas, color, quieto, alLlegar = () => {} }) 
         for (let e = 0; e < 3; e++) T.pos[i * 3 + e] = T.desde[i * 3 + e] + (T.hasta[i * 3 + e] - T.desde[i * 3 + e]) * k;
         T.pos[i * 3 + 2] += arco;
       }
+      cambio = true;
       if (t >= 1) t0 = -1;
     }
-    const e = colocar();
-    const px = (puntero.x - ancho / 2 - raiz.position.x) / e, py = (alto / 2 + arriba - puntero.y - raiz.position.y) / e;
+    colocar();
+    const px = (puntero.x - ancho / 2 - X) / E, py = (alto / 2 + arriba - puntero.y - Y) / E;
     const cerca = puntero.dentro && Math.abs(px) < 170 && Math.abs(py) < 130;
     const mx = quieto || !puntero.dentro ? 0 : limitar(px / 240, -1, 1), my = quieto || !puntero.dentro ? 0 : limitar(py / 240, -1, 1);
     puntero.gx += (mx - puntero.gx) * (1 - Math.exp(-dt * 5)); puntero.gy += (my - puntero.gy) * (1 - Math.exp(-dt * 5));
-    if (Math.abs(mx - puntero.gx) + Math.abs(my - puntero.gy) > .002) vivo = true;
+    if (Math.abs(mx - puntero.gx) + Math.abs(my - puntero.gy) > .002) vivo = cambio = true;
     giro.rotation.set(-.05 - puntero.gy * .3, puntero.gx * .46, 0);   // en reposo mira de frente, con sus líneas derechas
     if (!quieto) for (const T of [A, B]) {
-      let energia = 0;
-      for (let i = 0; i < N; i++) {
-        const o = i * 3, dx = T.pos[o] - px, dy = T.pos[o + 1] - py, d2 = dx * dx + dy * dy;
-        const f = cerca ? Math.exp(-d2 / 620) * 15 : 0, d = Math.sqrt(d2) || 1;
-        const q = [dx / d * f * .75, dy / d * f * .75, f * .9];
+      if (!cerca && !T.inquieto) continue;   // nadie lo toca y ya se calmó
+      let energia = 0; const p = T.pos, m = T.mov, w = T.vel;
+      for (let o = 0; o < N * 3; o += 3) {
+        const dx = p[o] - px, dy = p[o + 1] - py, d2 = dx * dx + dy * dy, f = cerca ? Math.exp(-d2 / 620) * 15 : 0, d = Math.sqrt(d2) || 1;
         for (let c = 0; c < 3; c++) {
-          const v = o + c; T.vel[v] += ((q[c] - T.mov[v]) * 150 - T.vel[v] * 13) * dt; T.mov[v] += T.vel[v] * dt;
-          energia = Math.max(energia, Math.abs(T.vel[v]), Math.abs(q[c] - T.mov[v]));
+          const v = o + c, q = c === 0 ? dx / d * f * .75 : c === 1 ? dy / d * f * .75 : f * .9;
+          w[v] += ((q - m[v]) * 150 - w[v] * 13) * dt; m[v] += w[v] * dt;
+          energia = Math.max(energia, Math.abs(w[v]), Math.abs(q - m[v]));
         }
       }
-      if (energia > .03) vivo = true;
+      T.inquieto = energia > .03; if (T.inquieto || cerca) cambio = true; if (T.inquieto) vivo = true;
     }
     const v = vaiven(nace);   // el logotipo plano gana volumen sin moverse de su lugar
     giro.rotation.x *= v; giro.rotation.y *= v; pared.material.opacity = .13 * v;
-    material.normalScale.setScalar(.9 * v); material.sheen = .5 * v;
-    const onda = quieto ? 2 : -.3 + nace * 1.7; A.tejer(radio, onda); B.tejer(radio, onda - .12);
-    const visible = raiz.position.y < alto / 2 + 90 * e && raiz.position.y > -alto / 2 - 90 * e;
+    material.normalScale.setScalar(.9 * v); material.sheen = Math.max(.001, .5 * v);   // en cero la tarjeta gráfica tendría que preparar otro programa
+    if (cambio) { const onda = quieto ? 2 : -.3 + nace * 1.7; A.tejer(radio, onda); B.tejer(radio, onda - .12); renderer.shadowMap.needsUpdate = true; cambio = false; }
+    const visible = Y < alto / 2 + 110 * E && Y > -alto / 2 - 110 * E;
     if (visible || cuadro.visto) renderer.render(escena, camara);
     cuadro.visto = visible;
     if (vivo) pedir();
   }
   const pedir = () => { if (!pedido) { pedido = requestAnimationFrame(cuadro); if (performance.now() - ultimo > 200) ultimo = performance.now() - 16; } };
 
-  addEventListener('resize', medir); new ResizeObserver(medir).observe(lienzo); addEventListener('scroll', pedir, { passive: true });
+  addEventListener('resize', medir); { const ro = new ResizeObserver(medir); anclas.forEach(a => ro.observe(a)); } addEventListener('scroll', pedir, { passive: true });
   if (matchMedia('(hover: hover)').matches) {
     addEventListener('pointermove', v => { puntero.x = v.clientX; puntero.y = v.clientY; puntero.dentro = true; pedir(); }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { puntero.dentro = false; pedir(); });
   }
   // Si el teléfono le quita la tarjeta gráfica a la página, regresa el dibujo plano y no queda un cuadro negro.
   lienzo.addEventListener('webglcontextlost', e => { e.preventDefault(); document.documentElement.classList.remove('con-3d'); });
-  lienzo.addEventListener('webglcontextrestored', () => { document.documentElement.classList.add('con-3d'); nitidez = 0; medir(); });
-  medir();
+  lienzo.addEventListener('webglcontextrestored', () => { document.documentElement.classList.add('con-3d'); nitidez = 0; cambio = true; medir(); });
+  sol.shadow.camera.updateProjectionMatrix(); material.normalScale.setScalar(0); material.sheen = .001;
+  medir(); cancelAnimationFrame(pedido); pedido = 1;   // nada se dibuja hasta que todo está listo
+  await renderer.compileAsync(escena, camara).catch(() => {});
+  pedido = 0; pedir();
 
   return {
     // `ya` cambia la figura sin transición, para cuando el objeto está fuera de la pantalla.
     figura(n, ya = false) {
       if (n === actual) return;
-      actual = n; const d = datos[n];
+      actual = n; const d = datos(n); cambio = true;
       A.desde.set(A.pos); B.desde.set(B.pos); A.hasta.set(d.a); B.hasta.set(d.b);
       r0 = radio; r1 = d.grosor; t0 = -2;
       if (ya) { A.pos.set(d.a); B.pos.set(d.b); radio = d.grosor; t0 = -1; }
       pedir();
     },
-    color(c) { A.pintar(c); B.pintar(c); pedir(); },
+    color(c) { A.pintar(c); B.pintar(c); cambio = true; pedir(); },
     pedir,
   };
 }

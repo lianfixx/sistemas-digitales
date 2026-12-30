@@ -43,12 +43,25 @@ if (lista) {
   });
 }
 
+// Safari y Firefox abren de golpe porque todavía no saben animar hasta una altura automática. Aquí se les ayuda.
+if (!quieto && !CSS.supports('interpolate-size', 'allow-keywords')) addEventListener('click', e => {
+  const d = e.target.closest('summary')?.parentElement; if (!d?.matches('.plan,.duda')) return;
+  const juntos = [d, ...document.querySelectorAll(`details[name="${d.name}"][open]`)].map(x => [x, x.getBoundingClientRect().height]);
+  const mover = (antes, x, veces = 3) => {
+    x.getAnimations().forEach(m => m.cancel()); const ya = x.getBoundingClientRect().height;
+    if (Math.abs(ya - antes) < 1) { if (veces) requestAnimationFrame(() => mover(antes, x, veces - 1)); return; }   // a veces el contenido aparece un cuadro después
+    x.classList.add('abriendo');
+    x.animate([{ height: `${antes}px` }, { height: `${ya}px` }], { duration: 500, easing: 'cubic-bezier(.2,.7,.2,1)' }).finished.then(() => x.classList.remove('abriendo'), () => {});
+  };
+  requestAnimationFrame(() => new Map(juntos).forEach((antes, x) => mover(antes, x)));
+});
+
 async function volumen() {
   const lienzo = crear('canvas'); lienzo.id = 'lienzo'; lienzo.setAttribute('aria-hidden', 'true');
   try {
     const { iniciar } = await import('/trazo.js');
-    document.body.append(lienzo);
-    obra = iniciar({ lienzo, anclas, quieto, color: getComputedStyle(raiz).getPropertyValue('--trazo').trim(),
+    lienzo.className = 'suelto'; document.body.append(lienzo);
+    obra = await iniciar({ lienzo, anclas, quieto, color: getComputedStyle(raiz).getPropertyValue('--trazo').trim(),
       alLlegar(i, salto) {
         lugar = i; obra.figura(toca[i], salto);
         if (salto) { lienzo.classList.add('salta'); requestAnimationFrame(() => requestAnimationFrame(() => lienzo.classList.remove('salta'))); }
@@ -56,7 +69,8 @@ async function volumen() {
     raiz.classList.add('con-3d');
   } catch (e) { lienzo.remove(); obra = null; console.info('Sin 3D, queda el dibujo plano.', e.message); }
 }
-if (anclas.length && !navigator.connection?.saveData) volumen();
+// Primero se pinta la página y después se prepara el 3D.
+if (anclas.length && !navigator.connection?.saveData) requestAnimationFrame(() => setTimeout(volumen));
 
 /* ---------- preguntas ---------- */
 const buscar = $('buscar');

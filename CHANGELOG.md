@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## 2026-12-30 · Página más fluida
+
+- Agente: Claude Code (sesión en la nube con Emi)
+- Solicitud: Emi, 30/12/2026, en chat: «Sin quitar calidad ni nada, hazme más fluida la página por favor».
+- Hallazgos: cada movimiento al bajar volvía a tejer los dos cables y a calcular la sombra aunque la figura no cambiara; el dibujo iba un cuadro atrás del texto porque lo acomodaba el código y no el navegador; repartir los puntos de cada trazo le tomaba casi dos segundos a un teléfono modesto al abrir la página; en Safari y en Firefox los planes y las preguntas abrían de golpe.
+- Cambios: `fuente/js/linea.js` reparte los puntos de una sola pasada; el lienzo vive dentro del hueco del dibujo; se mueve la cámara en lugar del objeto; tejido y sombra solo cuando cambia la figura; arranque por pasos; apertura animada de planes y preguntas en todos los navegadores; paso suave entre páginas. No cambia cómo se ve.
+- Archivos: `fuente/js/linea.js`, `fuente/js/trazo.js`, `fuente/js/sitio.js`, `fuente/css/sitio.css`, `herramientas/marca.mjs`, `DESIGN.md`.
+- Verificación: con el procesador frenado cuatro veces, el trabajo al recorrer la página baja de 2,001 a 412 ms en 390 × 844 y de 1,723 a 453 ms en 1440 × 900; lo que se manda a la tarjeta gráfica baja de 76 a 6 MB; el bloqueo más largo que causaba el código al abrir, de 1,738 ms, desaparece; 27 fotos contra la versión anterior con menos de 0.4 % de puntos distintos; `npm run tamanos` → 954 pantallas sin fallas; `npm run probar` → 33 de 33; `node pruebas/recorrido.mjs` → 14 de 14; 208 acciones y 128 aperturas de planes sin fallas; 48 comparaciones del 3D contra el dibujo plano; 64 revisiones de que el lienzo no alargue ni ensanche la página; Firefox 162 y WebKitGTK 2.52 → 24 de 24 cada uno.
+- No ejecutado: teléfono físico. Las medidas son de una computadora frenada y con tarjeta gráfica simulada, sirven para comparar antes y después.
+- Pendiente: que Emi la sienta en su teléfono.
+
 ## 2026-12-29 · Auditoría del responsive
 
 - Agente: Claude Code (sesión en la nube con Emi)

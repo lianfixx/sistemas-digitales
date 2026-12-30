@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 const { chromium } = createRequire('/')('playwright');
 const P = new URL('../publico/', import.meta.url), I = new URL('../fuente/estatico/img/', import.meta.url);
 const tipos = { js: 'text/javascript', woff2: 'font/woff2' };
-const html = `<!DOCTYPE html><style>@font-face{font-family:D;src:url(/fuentes/dm-sans-latin.woff2);font-weight:300 600}html,body{margin:0;background:transparent}canvas{position:fixed;inset:0;width:100%;height:100%}#a{position:absolute}</style><div id="a"></div>`;
+const html = `<!DOCTYPE html><style>@font-face{font-family:D;src:url(/fuentes/dm-sans-latin.woff2);font-weight:300 600}html,body{margin:0;background:transparent}canvas{position:absolute;height:100vh;max-width:none}canvas.suelto{position:fixed}#a{position:absolute}</style><div id="a"></div>`;
 const s = createServer(async (q, r) => {
   const u = q.url.slice(1); if (!u) { r.setHeader('content-type', 'text/html'); return r.end(html); }
   try { r.setHeader('content-type', tipos[u.split('.').pop()] || 'application/octet-stream'); r.end(await readFile(new URL(u, P))); } catch { r.statusCode = 404; r.end(); }

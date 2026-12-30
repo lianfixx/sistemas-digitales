@@ -7,6 +7,7 @@
 }
 *,::before,::after{box-sizing:border-box}
 *{min-width:0}
+@view-transition{navigation:auto}
 html{scroll-behavior:smooth;scroll-padding-top:var(--nav);-webkit-text-size-adjust:100%;scrollbar-color:var(--tinta) var(--papel)}
 body{margin:0;background:var(--papel);color:var(--tinta);font:400 1.0625rem/1.55 "DM Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-wrap:break-word}
 h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0;border:0}
@@ -45,9 +46,10 @@ nav{display:flex;justify-content:space-between;gap:16px;font-size:1rem}
 nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 nav a:hover{text-decoration:underline}
 
-/* Empieza bajo la barra. Si la barra lo tapara, Chrome le recorta abajo ese mismo alto.
+/* Vive dentro del hueco del dibujo y baja junto con el texto. Suelto queda fijo, solo mientras viaja de la portada a los planes.
    Mide lo más alto que puede ser la pantalla, así no cambia de tamaño cuando el teléfono esconde su barra de direcciones. */
-#lienzo{position:fixed;top:var(--nav);left:0;width:100%;height:calc(100lvh - var(--nav));z-index:4;pointer-events:none;opacity:0;transition:opacity .25s}
+#lienzo{position:absolute;height:calc(100lvh - var(--nav));max-width:none;z-index:4;pointer-events:none;opacity:0;transition:opacity .25s}
+#lienzo.suelto{position:fixed}
 .con-3d #lienzo{opacity:1}.con-3d #lienzo.salta{opacity:0;transition:none}
 .con-3d .ancla svg{visibility:hidden;transition:visibility 0s .2s}
 .ancla{position:relative;aspect-ratio:3/2;max-height:min(56vh,440px);margin-top:16px}
@@ -89,8 +91,11 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 dl{display:grid;gap:6px}dl div{display:flex;flex-wrap:wrap;gap:0 16px}dt,dd{flex:1 1 calc(50% - 8px);min-width:min-content}dt,dd small{color:var(--gris)}dd small{display:block;font-size:.9375rem}
 .alcance summary{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .alcance li{padding:12px 0;border-top:1px solid var(--linea)}
-.plan::details-content,.duda::details-content{height:0;overflow:clip;overflow-clip-margin:6px;transition:height .5s var(--curva),content-visibility .5s allow-discrete}
-.plan[open]::details-content,.duda[open]::details-content{height:auto}
+@supports(interpolate-size:allow-keywords){
+  .plan::details-content,.duda::details-content{height:0;overflow:clip;overflow-clip-margin:6px;transition:height .5s var(--curva),content-visibility .5s allow-discrete}
+  .plan[open]::details-content,.duda[open]::details-content{height:auto}
+}
+.abriendo{overflow:clip}
 
 .trabajos h2{margin-bottom:40px}
 .trabajos img{width:100%;aspect-ratio:8/5;object-fit:cover;object-position:top;border:1px solid var(--linea);border-radius:12px}
@@ -191,6 +196,6 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
 }
 /* Las cuatro opciones van en un renglón cuando su formulario es ancho. */
 @container(min-width:32rem){.opciones label{flex-basis:calc(25% - 7.5px)}}
-@media(prefers-reduced-motion:reduce){*,::before,::after,::details-content{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}*,::before,::after,::details-content{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 @media(forced-colors:active){.ancla path{stroke:CanvasText}.suma li::before{background:CanvasText}.opciones :checked+span{outline:3px solid Highlight}}
 @media print{#lienzo,.barra,.saltar,form{display:none!important}.ancla svg{visibility:visible!important}}
